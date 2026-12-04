@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>appdod. — Roblox Map Builder & Environment Designer</title>
+  <meta name="description" content="Portofolio resmi Appdod (Reahan Aldi Pangestu) — Roblox Map Builder & Environment Designer." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Preloader -->
+  <div class="preloader" id="preloader" aria-hidden="true">
+    <div class="preloader-inner">
+      <div class="preloader-brand">
+        <svg class="brand-arc" viewBox="0 0 36 36" width="28" height="28" fill="none">
+          <path d="M18 4A14 14 0 0 1 32 18" stroke="#FD551D" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M32 18A14 14 0 0 1 18 32" stroke="#FAFAFA" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M18 32A14 14 0 0 1 4 18" stroke="#525252" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="18" cy="18" r="4" fill="#FD551D"/>
+        </svg>
+        <span>appdod.</span>
+      </div>
+      <div class="preloader-bar-wrap">
+        <div class="preloader-bar" id="preloaderBar"></div>
+      </div>
+      <div class="preloader-meta mono">
+        <span>LOADING ENVIRONMENT</span>
+        <span id="preloaderCount">000%</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Utility Strip -->
+  <div class="utility-strip">
+    <div class="container utility-inner">
+      <span class="utility-dot"></span>
+      <p data-i18n="utilityText">Open for Roblox Map Commissions &amp; Environment Design — <a href="#contact">Mulai diskusi di Discord</a></p>
+    </div>
+  </div>
+
+  <!-- Sticky Navigation -->
+  <header class="site-header" id="siteHeader">
+    <div class="container nav-inner">
+      <a href="#home" class="brand-logo" aria-label="appdod home">
+        <svg class="brand-arc" viewBox="0 0 36 36" width="24" height="24" fill="none">
+          <path d="M18 4A14 14 0 0 1 32 18" stroke="#FD551D" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M32 18A14 14 0 0 1 18 32" stroke="#FAFAFA" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M18 32A14 14 0 0 1 4 18" stroke="#525252" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="18" cy="18" r="4" fill="#FD551D"/>
+        </svg>
+        <span class="brand-text">appdod.</span>
+        <span class="brand-sub mono">ROBLOX BUILDER</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="#home" data-i18n="navHome">Home</a>
+        <a href="#about" data-i18n="navAbout">About Me</a>
+        <a href="#projects"><span data-i18n="navProjects">Projects</span> <span class="nav-badge mono">15</span></a>
+        <a href="#socmed" data-i18n="navSocmed">Sosial Media</a>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="https://discord.gg/AeqXtpbu98" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">Discord</a>
+        <a href="#contact" class="btn btn-primary" data-i18n="navOrder">Order Now</a>
+        <button class="lang-toggle mono" id="langToggle" type="button" aria-label="Switch language" title="Ganti Bahasa (ID / EN)">
+          <span class="lang-flag" id="langFlag" aria-hidden="true"></span>
+          <span id="langCode">ID</span>
+        </button>
+        <button class="sound-toggle" id="soundToggle" type="button" aria-label="Toggle sound effects" title="Sound FX On/Off">
+          <svg id="soundIconOn" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="soundIconOff" style="display:none" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+        <button class="mobile-toggle" id="mobileToggle" aria-label="Toggle menu" aria-expanded="false">
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Drawer -->
+    <div class="mobile-drawer" id="mobileDrawer">
+      <a href="#home" data-i18n="navHome">Home</a>
+      <a href="#about" data-i18n="navAbout">About Me</a>
+      <a href="#projects" data-i18n="navProjectsMobile">Projects (15)</a>
+      <a href="#socmed" data-i18n="navSocmed">Sosial Media</a>
+      <a href="#contact" class="btn btn-primary" data-i18n="navOrder">Order Now</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section with 3D Curved Perspective Grid -->
+    <section class="hero-section" id="home">
+      <div class="hero-grid-bg" aria-hidden="true">
+        <div class="hero-grid-perspective" id="heroGrid"></div>
+        <div class="hero-vignette"></div>
+      </div>
+
+      <div class="container hero-content">
+        <div class="hero-pill mono">
+          <span class="pulse-dot"></span>
+          <span>ROBLOX MAP BUILDER &amp; ENVIRONMENT DESIGNER</span>
+        </div>
+
+        <h1 class="hero-title">
+          <span data-i18n="heroGreeting">Halo, Saya</span> <span class="accent-word">Appdod</span><span class="cursor-block" aria-hidden="true"></span>
+        </h1>
+
+        <p class="hero-subtitle">
+          <span id="typewriterText">Menciptakan dunia virtual Roblox yang detail, atmosferik, dan optimal.</span>
+        </p>
+
+        <div class="hero-ctas">
+          <a href="#projects" class="btn btn-primary btn-lg" data-i18n="heroBtnProjects">Lihat 15 Proyek</a>
+          <a href="https://discord.gg/AeqXtpbu98" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-lg">Appdod Community</a>
+        </div>
+
+        <div class="hero-proof">
+          <div class="hero-stats mono">
+            <div><strong>15+</strong><span>MAP BUILDS</span></div>
+            <div><strong>6 YEARS+</strong><span>EXPERIENCE</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- About Me & Architectural Capabilities Grid (Dark Section) -->
+    <section class="about-section" id="about">
+      <div class="container">
+        <div class="about-top">
+          <div class="about-heading">
+            <span class="mono section-tag" data-i18n="aboutTag">// 01 — TENTANG SAYA</span>
+            <h2 class="section-title">Reahan Aldi Pangestu Dhana Thani</h2>
+            <p class="mono about-meta" data-i18n="aboutMeta">BEKASI, 25 JUNI 2007 · SMK TEKNIK KOMPUTER &amp; JARINGAN (TKJ)</p>
+          </div>
+
+          <div class="about-bio" id="aboutBio">
+            <p>
+              Perkenalkan, nama saya <strong>Reahan Aldi Pangestu Dhana Thani</strong>, meskipun banyak orang mengenal saya dengan nama <strong>Appdod</strong>. Saya lahir di Bekasi pada 25 Juni 2007 dan merupakan lulusan SMK jurusan Teknik Komputer dan Jaringan (TKJ).
+            </p>
+            <p>
+              Ketertarikan saya terhadap dunia pengembangan lingkungan virtual muncul sejak kelas 1 SMP, dan sejak tahun 2019 saya mulai mempelajari berbagai aspek desain secara mandiri. Setelah proses belajar yang konsisten selama lebih dari 6 tahun, pada tahun 2025 saya mulai menekuni bidang <strong>Map Building &amp; Environment Design</strong> secara lebih serius dan profesional.
+            </p>
+            <p>
+              Saya telah dipercaya berkontribusi dalam berbagai proyek besar, termasuk di <strong>Indo Hangout</strong>, serta menyelesaikan berbagai map build mulai dari studio modern, area event brand, kafe, hingga lingkungan alam yang imersif dan optimal.
+            </p>
+            <p>
+              Saya terus berkomitmen meningkatkan kualitas visual, pencahayaan, dan tata ruang agar setiap map yang saya bangun menghadirkan pengalaman terbaik bagi para pemain.
+            </p>
+          </div>
+        </div>
+
+        <!-- 2x3 Rounded Capabilities Grid -->
+        <div class="arch-grid">
+          <article class="arch-cell">
+            <svg class="arch-icon" viewBox="0 0 48 48" fill="none">
+              <path d="M24 6L40 15V33L24 42L8 33V15L24 6Z" stroke="#FAFAFA" stroke-width="1.5"/>
+              <path d="M24 6V24M24 24L40 15M24 24L8 15" stroke="#525252" stroke-width="1.5"/>
+              <circle cx="24" cy="24" r="3" fill="#FD551D"/>
+            </svg>
+            <h3>Map Building</h3>
+            <p>Konstruksi map presisi dengan tata letak nyaman.</p>
+          </article>
+
+          <article class="arch-cell">
+            <svg class="arch-icon" viewBox="0 0 48 48" fill="none">
+              <rect x="8" y="10" width="32" height="28" stroke="#FAFAFA" stroke-width="1.5"/>
+              <path d="M8 28L18 19L27 26L33 21L40 28" stroke="#FD551D" stroke-width="1.5"/>
+              <circle cx="16" cy="17" r="2.5" fill="#FAFAFA"/>
+            </svg>
+            <h3>Environment Design</h3>
+            <p>Atmosfer alam, kota modern, hingga ruang tematik.</p>
+          </article>
+
+          <article class="arch-cell">
+            <svg class="arch-icon" viewBox="0 0 48 48" fill="none">
+              <circle cx="24" cy="24" r="14" stroke="#FAFAFA" stroke-width="1.5"/>
+              <circle cx="24" cy="24" r="6" stroke="#FD551D" stroke-width="1.5"/>
+              <path d="M24 4V10M24 38V44M4 24H10M38 24H44" stroke="#525252" stroke-width="1.5"/>
+            </svg>
+            <h3>Lighting &amp; FX</h3>
+            <p>Pencahayaan dinamis, fog, dan mood visual.</p>
+          </article>
+
+          <article class="arch-cell">
+            <svg class="arch-icon" viewBox="0 0 48 48" fill="none">
+              <path d="M10 34L18 22L26 27L38 14" stroke="#FD551D" stroke-width="1.5"/>
+              <rect x="8" y="8" width="32" height="32" stroke="#525252" stroke-width="1.5"/>
+            </svg>
+            <h3>Optimization</h3>
+            <p>Map ringan dan stabil di semua perangkat.</p>
+          </article>
+
+          <article class="arch-cell">
+            <svg class="arch-icon" viewBox="0 0 48 48" fill="none">
+              <path d="M12 36V14L24 8L36 14V36" stroke="#FAFAFA" stroke-width="1.5"/>
+              <path d="M18 36V24H30V36" stroke="#FD551D" stroke-width="1.5"/>
+            </svg>
+            <h3>Brand &amp; Event</h3>
+            <p>Booth &amp; area event resmi untuk komunitas.</p>
+          </article>
+
+          <article class="arch-cell">
+            <svg class="arch-icon" viewBox="0 0 48 48" fill="none">
+              <rect x="10" y="12" width="28" height="24" stroke="#FAFAFA" stroke-width="1.5"/>
+              <path d="M17 22L22 27L31 18" stroke="#FD551D" stroke-width="1.8"/>
+            </svg>
+            <h3>Custom Commission</h3>
+            <p>Pesanan map kustom sesuai konsep Anda.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- All 15 Projects Library (Warm Stone with Moving Diagonal Web & Floating UGC Icons) -->
+    <section class="projects-section" id="projects">
+      <canvas class="projects-mesh-canvas" id="projectsMeshBg" aria-hidden="true"></canvas>
+
+      <!-- Floating Cute Roblox UGC Icons in Side Margins -->
+      <div class="ugc-floats" aria-hidden="true">
+        <!-- Crown / Valkyrie UGC -->
+        <div class="ugc-float ugc-1">
+          <svg viewBox="0 0 64 64" fill="none">
+            <path d="M10 46L6 20L22 31L32 14L42 31L58 20L54 46H10Z" fill="#171717" stroke="#FD551D" stroke-width="2.5" stroke-linejoin="round"/>
+            <rect x="12" y="48" width="40" height="6" rx="2" fill="#FD551D"/>
+            <circle cx="32" cy="12" r="3.5" fill="#FD551D"/>
+          </svg>
+        </div>
+
+        <!-- Classic Stud Block -->
+        <div class="ugc-float ugc-2">
+          <svg viewBox="0 0 64 64" fill="none">
+            <rect x="12" y="20" width="40" height="32" rx="4" fill="#171717" stroke="#525252" stroke-width="2.2"/>
+            <rect x="19" y="13" width="10" height="7" rx="2" fill="#FD551D"/>
+            <rect x="35" y="13" width="10" height="7" rx="2" fill="#FD551D"/>
+            <circle cx="25" cy="34" r="2.5" fill="#FAFAFA"/>
+            <circle cx="39" cy="34" r="2.5" fill="#FAFAFA"/>
+            <path d="M26 42C29 45 35 45 38 42" stroke="#FD551D" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <!-- Cute UGC Headphones -->
+        <div class="ugc-float ugc-3">
+          <svg viewBox="0 0 64 64" fill="none">
+            <path d="M14 36V30C14 20.06 22.06 12 32 12C41.94 12 50 20.06 50 30V36" stroke="#171717" stroke-width="4.5" stroke-linecap="round"/>
+            <rect x="8" y="32" width="12" height="18" rx="6" fill="#FD551D"/>
+            <rect x="44" y="32" width="12" height="18" rx="6" fill="#FD551D"/>
+            <path d="M28 24L32 20L36 24" stroke="#FD551D" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <!-- UGC Visor Shades -->
+        <div class="ugc-float ugc-4">
+          <svg viewBox="0 0 64 64" fill="none">
+            <rect x="8" y="22" width="48" height="20" rx="6" fill="#171717" stroke="#FD551D" stroke-width="2.4"/>
+            <path d="M16 28H28L23 36H14L16 28Z" fill="#FD551D" opacity="0.85"/>
+            <path d="M35 28H47L44 36H33L35 28Z" fill="#FAFAFA" opacity="0.25"/>
+          </svg>
+        </div>
+
+        <!-- Sparkle Star UGC -->
+        <div class="ugc-float ugc-5">
+          <svg viewBox="0 0 64 64" fill="none">
+            <path d="M32 8L37.5 24.5L54 30L37.5 35.5L32 52L26.5 35.5L10 30L26.5 24.5L32 8Z" fill="#FD551D" stroke="#171717" stroke-width="2.2" stroke-linejoin="round"/>
+            <circle cx="48" cy="14" r="3" fill="#171717"/>
+          </svg>
+        </div>
+
+        <!-- Builder Hammer / Wrench -->
+        <div class="ugc-float ugc-6">
+          <svg viewBox="0 0 64 64" fill="none">
+            <path d="M20 44L42 22" stroke="#171717" stroke-width="5" stroke-linecap="round"/>
+            <path d="M36 14L48 26L42 32L30 20L36 14Z" fill="#FD551D" stroke="#171717" stroke-width="2"/>
+            <circle cx="18" cy="46" r="4" fill="#FD551D"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="container projects-container">
+        <div class="projects-header">
+          <div>
+            <span class="mono section-tag" data-i18n="projectsTag">// 02 — COMPLETE ARCHIVE</span>
+            <h2 class="section-title dark-text" data-i18n="projectsTitle">Semua Karya &amp; Map Build</h2>
+          </div>
+
+          <div class="filter-bar" id="filterBar" role="tablist" aria-label="Filter projects">
+            <button class="filter-btn active" data-filter="all" data-i18n="filterAll">Semua (15)</button>
+            <button class="filter-btn" data-filter="hangout">Hangout &amp; Club</button>
+            <button class="filter-btn" data-filter="nature">Nature &amp; Mount</button>
+            <button class="filter-btn" data-filter="studio">Studio &amp; Interior</button>
+            <button class="filter-btn" data-filter="brand">Brand &amp; Event</button>
+            <button class="filter-btn" data-filter="horror">Horror &amp; Concept</button>
+          </div>
+        </div>
+
+        <div class="projects-grid" id="projectsGrid"></div>
+      </div>
+    </section>
+
+    <!-- Order & Sosial Media (Split High-Contrast Cards) -->
+    <section class="connect-section" id="contact">
+      <div class="container">
+        <div class="connect-head">
+          <span class="mono section-tag" data-i18n="connectTag">// 03 — COLLABORATE &amp; ORDER</span>
+          <h2 class="section-title" data-i18n="connectTitle">Mulai Proyek atau Terhubung</h2>
+          <p class="connect-sub" data-i18n="connectSub">
+            Ingin memiliki map yang unik, detail, dan sesuai dengan konsep Anda? Mari berdiskusi dan wujudkan proyek impian Anda bersama saya.
+          </p>
+        </div>
+
+        <div class="connect-grid" id="socmed">
+          <!-- Left Inverted Dark Card: Order -->
+          <div class="connect-card card-dark">
+            <div class="card-badge mono">COMMISSION OPEN</div>
+            <h3 data-i18n="orderTitle">Order Map Custom</h3>
+            <p class="card-copy" data-i18n="orderCopy">
+              Diskusikan kebutuhan proyek Anda bersama saya melalui Discord. Saya siap membantu mewujudkan map sesuai konsep yang Anda inginkan.
+            </p>
+            <ul class="card-list mono" id="orderList">
+              <li>+ Map Building &amp; Environment Design</li>
+              <li>+ Lighting, Atmosphere &amp; Optimization</li>
+              <li>+ Custom Event Booth &amp; Hangout Area</li>
+              <li data-i18n="orderItem4">+ Konsultasi Konsep via Discord</li>
+            </ul>
+            <div class="card-footer">
+              <a href="https://discord.gg/AeqXtpbu98" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-block" data-i18n="orderBtn">
+                Mulai Order via Discord &#8599;
+              </a>
+              <span class="mono card-note">Server: Appdod Community</span>
+            </div>
+          </div>
+
+          <!-- Right Light Card: Sosial Media -->
+          <div class="connect-card card-light">
+            <div class="card-badge mono dark-badge" data-i18n="socmedBadge">SOSIAL MEDIA</div>
+            <h3 data-i18n="socmedTitle">Kolaborasi &amp; Update Karya</h3>
+            <p class="card-copy dark-muted" data-i18n="socmedCopy">
+              Ingin berkolaborasi atau melihat update karya terbaru? Hubungi dan ikuti sosial media resmi saya di bawah ini.
+            </p>
+
+            <div class="social-stack">
+              <a href="https://www.tiktok.com/@reahanaldii" target="_blank" rel="noopener noreferrer" class="social-row">
+                <div>
+                  <span class="mono social-platform">TIKTOK</span>
+                  <strong>@reahanaldii</strong>
+                </div>
+                <span class="mono social-cta" data-i18n="visitProfile">Kunjungi Profil &#8599;</span>
+              </a>
+
+              <a href="https://www.instagram.com/appdod_?igsh=OWh2YWdxeWVtYW5p" target="_blank" rel="noopener noreferrer" class="social-row">
+                <div>
+                  <span class="mono social-platform">INSTAGRAM</span>
+                  <strong>@appdod_</strong>
+                </div>
+                <span class="mono social-cta" data-i18n="visitProfile">Kunjungi Profil &#8599;</span>
+              </a>
+
+              <a href="https://discord.gg/ck8M2GCW" target="_blank" rel="noopener noreferrer" class="social-row">
+                <div>
+                  <span class="mono social-platform">DISCORD</span>
+                  <strong>Appdod Server</strong>
+                </div>
+                <span class="mono social-cta" data-i18n="joinServer">Gabung Server &#8599;</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Di Dukung Oleh Section (Pure White Logos) -->
+    <section class="support-section" aria-label="Di dukung oleh">
+      <div class="container support-inner">
+        <span class="mono support-title" data-i18n="supportTitle">DI DUKUNG OLEH</span>
+        <div class="support-banner-wrap">
+          <img
+            src="https://appdod.vercel.app/sponsor%202.png"
+            alt="Di Dukung Oleh — Anak Bangsa, Jothem Studio, dan Partner"
+            class="support-banner-img"
+            onerror="this.style.display='none'; document.getElementById('supportFallback').style.display='flex';"
+          />
+          <div class="support-fallback mono" id="supportFallback">
+            <span>ANAK BANGSA</span>
+            <span>INDO HANGOUT</span>
+            <span>JOTHEM STUDIO</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Minimalist Appdod Footer -->
+  <footer class="site-footer">
+    <div class="container footer-minimal">
+      <div class="footer-brand-pill">
+        <svg class="brand-arc" viewBox="0 0 36 36" width="20" height="20" fill="none">
+          <path d="M18 4A14 14 0 0 1 32 18" stroke="#FD551D" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M32 18A14 14 0 0 1 18 32" stroke="#FAFAFA" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M18 32A14 14 0 0 1 4 18" stroke="#525252" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="18" cy="18" r="4" fill="#FD551D"/>
+        </svg>
+        <span class="footer-logo-name">appdod.</span>
+      </div>
+
+      <div class="footer-social-icons" aria-label="Social links">
+        <a href="https://discord.gg/AeqXtpbu98" target="_blank" rel="noopener noreferrer" class="footer-icon-btn" title="Discord" aria-label="Discord">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+            <path d="M20.32 4.37a19.8 19.8 0 0 0-4.9-1.52.07.07 0 0 0-.08.04c-.21.38-.45.87-.61 1.26a18.27 18.27 0 0 0-5.46 0c-.16-.4-.4-.88-.62-1.26a.08.08 0 0 0-.08-.04 19.74 19.74 0 0 0-4.9 1.52.07.07 0 0 0-.03.03C.53 9.04-.32 13.58.1 18.06a.08.08 0 0 0 .03.06 19.9 19.9 0 0 0 6 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.23-2a.08.08 0 0 0-.04-.1 13.1 13.1 0 0 1-1.87-.9.08.08 0 0 1-.01-.12c.13-.1.25-.2.37-.3a.07.07 0 0 1 .08-.01c3.93 1.8 8.18 1.8 12.06 0a.07.07 0 0 1 .08.01c.12.1.24.2.37.3a.08.08 0 0 1 0 .12c-.6.35-1.22.65-1.87.9a.08.08 0 0 0-.04.1c.36.7.77 1.37 1.22 2a.08.08 0 0 0 .09.03 19.83 19.83 0 0 0 6-3.03.08.08 0 0 0 .03-.06c.5-5.18-.84-9.68-3.55-13.66a.06.06 0 0 0-.03-.03zM8.02 15.33c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.96 2.42-2.16 2.42zm7.97 0c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.95 2.42-2.16 2.42z"/>
+          </svg>
+        </a>
+
+        <a href="https://www.instagram.com/appdod_?igsh=OWh2YWdxeWVtYW5p" target="_blank" rel="noopener noreferrer" class="footer-icon-btn" title="Instagram" aria-label="Instagram">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="2" width="20" height="20" rx="5"/>
+            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
+            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>
+          </svg>
+        </a>
+
+        <a href="https://www.tiktok.com/@reahanaldii" target="_blank" rel="noopener noreferrer" class="footer-icon-btn" title="TikTok" aria-label="TikTok">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+            <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
+          </svg>
+        </a>
+      </div>
+
+      <p class="footer-copy mono">&copy; 2026 appdod. — Reahan Aldi Pangestu</p>
+    </div>
+  </footer>
+
+  <!-- Lightbox Modal for Full Project Gallery -->
+  <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="lightbox-backdrop" id="lightboxBackdrop"></div>
+    <div class="lightbox-dialog">
+      <div class="lightbox-header">
+        <div>
+          <span class="mono lightbox-cat" id="lightboxCat">CATEGORY</span>
+          <h3 id="lightboxTitle">Project Title</h3>
+        </div>
+        <button class="lightbox-close mono" id="lightboxClose" aria-label="Close modal">ESC &#10005;</button>
+      </div>
+
+      <div class="lightbox-stage">
+        <img id="lightboxImg" src="" alt="" />
+        <button class="lightbox-arrow prev" id="lightboxPrev" aria-label="Previous image">&#8592;</button>
+        <button class="lightbox-arrow next" id="lightboxNext" aria-label="Next image">&#8594;</button>
+      </div>
+
+      <div class="lightbox-footer">
+        <p id="lightboxDesc"></p>
+        <div class="lightbox-meta-row">
+          <div class="lightbox-thumbs" id="lightboxThumbs"></div>
+          <div id="lightboxExtraLink"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

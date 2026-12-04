@@ -1,0 +1,1016 @@
+const PROJECTS = [
+  {
+    id: "mall-photostudio",
+    title: "Mall - PhotoStudio",
+    category: "studio",
+    categoryLabel: "Studio & Interior",
+    tags: ["3-Floor Modeling", "12 Shop Units", "Modern-Natural"],
+    description:
+      "Photo studio berbasis shopping mall dengan konsep modern-natural. Terdiri dari bangunan 3 lantai berukuran medium yang mencakup 12 unit toko kustom, lobi, serta berbagai ruang utilitas dengan fokus konstruksi dan desain lingkungan.",
+    descriptionEn:
+      "Shopping mall-based photo studio with a modern-natural concept. Features a 3-floor medium-sized building with 12 custom shop units, a lobby, and utility spaces focused on environmental design and construction.",
+    images: [
+      "Mall - PhotoStudio/mall1.png",
+      "Mall - PhotoStudio/mall2.png",
+      "Mall - PhotoStudio/mall3.png"
+    ]
+  },
+  {
+    id: "cave-party",
+    title: "Cave Party",
+    category: "hangout",
+    categoryLabel: "Hangout & Club",
+    tags: ["Natural Waterfall", "2nd-Floor Lounge", "Tunnel Entrance"],
+    description:
+      "Night club di dalam gua alami dengan estetika modern dan tata letak realistis. Dilengkapi bukaan langit-langit tempat air terjun alami mengalir ke dalam ruangan, panggung depan, bar belakang, lounge lantai dua, dan terowongan masuk yang imersif.",
+    descriptionEn:
+      "Night club built inside a natural cave with a modern aesthetic and realistic layout. Features a ceiling opening with a natural waterfall, front stage, back bar, second-floor lounge, and immersive entrance tunnels.",
+    images: [
+      "Cave Party/cave1.png",
+      "Cave Party/cave2.png",
+      "Cave Party/cave3.png"
+    ]
+  },
+  {
+    id: "indo-hangout",
+    title: "Indo Hangout",
+    category: "hangout",
+    categoryLabel: "Hangout & Club",
+    tags: ["Pickaxe Shop", "Pier Stage", "Village House"],
+    link: "https://www.roblox.com/games/9788848685/Indo-Hangout",
+    linkLabel: "Kunjungi Map",
+    linkLabelEn: "Visit Map",
+    description:
+      "Perancangan dan pembangunan fasilitas komunitas di dalam Indo Hangout dengan konsistensi tema dan tata letak fungsional, menerapkan teknik optimasi agar tetap detail sekaligus ringan bagi seluruh pemain.",
+    descriptionEn:
+      "Designed and built community facilities within Indo Hangout with thematic consistency and functional layout, applying optimized building techniques for high detail and smooth player performance.",
+    images: [
+      "Indo Hangout/idh1.png",
+      "Indo Hangout/idh2.png",
+      "Indo Hangout/idh3.png",
+      "Indo Hangout/idh4.png",
+      "Indo Hangout/idh5.png"
+    ]
+  },
+  {
+    id: "glints-taploker",
+    title: "Glints TapLoker",
+    category: "brand",
+    categoryLabel: "Brand & Event",
+    tags: ["Glints Booth", "PhotoBooth", "Glints Interior"],
+    link: "https://www.roblox.com/games/9788848685/Indo-Hangout",
+    linkLabel: "Lihat di Indo Hangout",
+    linkLabelEn: "View in Indo Hangout",
+    description:
+      "Area event resmi bertema Glints di dalam Indo Hangout dengan estetika korporat yang bersih dan profesional, dirancang agar tetap performan dan menarik secara visual selama acara berlangsung.",
+    descriptionEn:
+      "Official Glints-branded event space inside Indo Hangout featuring a clean corporate aesthetic, built with optimized techniques for smooth performance during live community events.",
+    images: [
+      "Glints TapLoker/Glints TapLoker1.png",
+      "Glints TapLoker/Glints TapLoker2.png",
+      "Glints TapLoker/Glints TapLoker3.png"
+    ]
+  },
+  {
+    id: "sandisk",
+    title: "Sandisk",
+    category: "brand",
+    categoryLabel: "Brand & Event",
+    tags: ["Sandisk HQ", "Sandisk Board", "Sandisk Stage"],
+    link: "https://www.roblox.com/games/9788848685/Indo-Hangout",
+    linkLabel: "Lihat di Indo Hangout",
+    linkLabelEn: "View in Indo Hangout",
+    description:
+      "Desain arsitektur dan konstruksi seluruh aset bertema Sandisk di Indo Hangout. Menggabungkan tampilan profesional dengan teknik optimasi lanjutan untuk menjaga stabilitas saat event komunitas.",
+    descriptionEn:
+      "Architectural design and construction of all Sandisk-branded assets in Indo Hangout, combining a sharp corporate look with advanced optimization for event stability.",
+    images: [
+      "Sandisk/Sandiks1.png",
+      "Sandisk/sandisk_2.png",
+      "Sandisk/sandisk_3.png"
+    ]
+  },
+  {
+    id: "sawah-indo",
+    title: "Sawah Indo",
+    category: "nature",
+    categoryLabel: "Nature & Mount",
+    tags: ["Indonesian Rice Field", "Dynamic Lighting", "Relaxing"],
+    link: "https://www.roblox.com/games/83369512629707/SAWAH-Indo",
+    linkLabel: "Kunjungi Map",
+    linkLabelEn: "Visit Map",
+    description:
+      "Suasana persawahan tradisional Indonesia yang tenang dan penuh nostalgia. Menghadirkan keindahan alam pedesaan dengan pencahayaan dinamis untuk pengalaman bersantai yang damai.",
+    descriptionEn:
+      "Serene and nostalgic traditional Indonesian rice field environment. Brings rural scenery to life with dynamic lighting for a peaceful, relaxing digital escape.",
+    images: [
+      "Sawah Indo/sawahindo_1.png",
+      "Sawah Indo/sawahindo.png",
+      "Sawah Indo/sawah_indo_3.png"
+    ]
+  },
+  {
+    id: "stasiun-kereta",
+    title: "Stasiun Kereta",
+    category: "horror",
+    categoryLabel: "Horror & Concept",
+    tags: ["Underground Subway", "Neon Grime", "Cyber-Gritty"],
+    description:
+      "Lingkungan stasiun kereta bawah tanah terbengkalai dengan detail tekstur usang, pencahayaan atmosferik, dan tata letak struktural kustom untuk menghadirkan suasana yang imersif.",
+    descriptionEn:
+      "Abandoned underground subway station environment featuring weathered textures, atmospheric lighting, and custom structural layouts for deep immersion.",
+    images: [
+      "Stasiun Kereta/kereta1.png",
+      "Stasiun Kereta/kereta2.png",
+      "Stasiun Kereta/kereta3.png"
+    ]
+  },
+  {
+    id: "warteg-anomalies",
+    title: "Warteg Anomalies",
+    category: "horror",
+    categoryLabel: "Horror & Concept",
+    tags: ["Anomaly Concept", "Local Culture", "Moody Lighting"],
+    description:
+      "Map bertema horor anomali dengan latar warteg lokal Indonesia, memadukan detail interior yang akrab dengan pencahayaan mencekam untuk membangun ketegangan psikologis.",
+    descriptionEn:
+      "Anomaly horror map set in a traditional Indonesian warteg, blending familiar local interior details with eerie lighting to build psychological tension.",
+    images: [
+      "Warteg Anomalies/Warteg Anomalies.png",
+      "Warteg Anomalies/Warteg Anomalies2.png"
+    ]
+  },
+  {
+    id: "atlas-club",
+    title: "Atlas Club - Collapsed",
+    category: "hangout",
+    categoryLabel: "Hangout & Club",
+    tags: ["Stage Lighting", "Club Interior", "Multi-Zone"],
+    description:
+      "Desain klub malam dengan tata panggung utama, pencahayaan dinamis, serta area berkumpul berkapasitas besar dengan detail interior modern.",
+    descriptionEn:
+      "Night club design featuring a main performance stage, dynamic lighting rigs, and spacious social gathering zones with modern interior detailing.",
+    images: [
+      "Atlas Club - Collapsed/Screenshot 2026-12-05 031348.png",
+      "Atlas Club - Collapsed/Screenshot 2026-12-05 031423.png",
+      "Atlas Club - Collapsed/Screenshot 2026-12-05 031446.png",
+      "Atlas Club - Collapsed/Screenshot 2026-12-05 031457.png",
+      "Atlas Club - Collapsed/Screenshot 2026-12-05 031509.png"
+    ]
+  },
+  {
+    id: "cidro-janji",
+    title: "Cidro Janji - Party",
+    category: "hangout",
+    categoryLabel: "Hangout & Club",
+    tags: ["Party Stage", "Crowd Area", "Vibrant FX"],
+    description:
+      "Venue pesta interaktif dengan panggung hiburan, tata lampu warna-warni, dan ruang sosialisasi pemain yang dirancang untuk acara komunitas.",
+    descriptionEn:
+      "Interactive party venue with an entertainment stage, colorful lighting FX, and open social spaces crafted for community events.",
+    images: [
+      "Cidro Janji - Party/Screenshot 2026-12-05 024714.png",
+      "Cidro Janji - Party/Screenshot 2026-12-05 024730.png",
+      "Cidro Janji - Party/Screenshot 2026-12-05 024756.png",
+      "Cidro Janji - Party/Screenshot_2026-10-02_115757.png"
+    ]
+  },
+  {
+    id: "hype-photostudio",
+    title: "Hype - PhotoStudio",
+    category: "studio",
+    categoryLabel: "Studio & Interior",
+    tags: ["Photo Booths", "Studio Lighting", "Clean Interior"],
+    description:
+      "Studio foto modern dengan berbagai set latar tematik, pencahayaan studio yang rapi, dan tata ruang interior yang estetik untuk sesi foto avatar.",
+    descriptionEn:
+      "Modern photo studio featuring themed backdrop sets, clean studio lighting, and aesthetic interior layouts tailored for avatar photoshoots.",
+    images: [
+      "Hype - PhotoStudio/Screenshot 2026-12-05 031926.png",
+      "Hype - PhotoStudio/Screenshot 2026-12-05 031955.png",
+      "Hype - PhotoStudio/Screenshot 2026-12-05 032020.png"
+    ]
+  },
+  {
+    id: "cafe",
+    title: "Cafe",
+    category: "studio",
+    categoryLabel: "Studio & Interior",
+    tags: ["Warm Lighting", "Seating Layout", "Detailed Props"],
+    description:
+      "Kafe bergaya hangat dan nyaman dengan detail furnitur kustom, area bar kopi, dan pencahayaan lembut yang cocok untuk tempat berkumpul santai.",
+    descriptionEn:
+      "Cozy cafe environment with custom furniture props, a coffee bar counter, and warm ambient lighting built for relaxed social hangouts.",
+    images: [
+      "Cafe/1.png",
+      "Cafe/2.png",
+      "Cafe/3.png",
+      "Cafe/4.png",
+      "Cafe/5.png"
+    ]
+  },
+  {
+    id: "ruang-pengadilan",
+    title: "Ruang Pengadilan",
+    category: "studio",
+    categoryLabel: "Studio & Interior",
+    tags: ["Formal Architecture", "Roleplay Ready", "Symmetrical"],
+    description:
+      "Ruang sidang pengadilan bergaya formal untuk kebutuhan roleplay komunitas, lengkap dengan meja hakim, area terdakwa, dan kursi pengunjung yang simetris.",
+    descriptionEn:
+      "Formal courtroom interior built for community roleplay, complete with a judge's bench, defendant stand, and symmetrical gallery seating.",
+    images: [
+      "Ruang Pengadilan/Screenshot 2026-12-04 124020.png",
+      "Ruang Pengadilan/Screenshot 2026-12-04 124034.png",
+      "Ruang Pengadilan/Screenshot 2026-12-04 124045.png"
+    ]
+  },
+  {
+    id: "mount-aksara",
+    title: "Mount Aksara",
+    category: "nature",
+    categoryLabel: "Nature & Mount",
+    tags: ["Terrain Sculpting", "Summit View", "Nature Trail"],
+    description:
+      "Map pendakian gunung dengan jalur menanjak, vegetasi alami, dan pemandangan puncak yang luas untuk pengalaman eksplorasi alam.",
+    descriptionEn:
+      "Mountain hiking map featuring scenic climbing trails, natural foliage, and expansive summit views for outdoor exploration.",
+    images: [
+      "Mount Aksara/Screenshot 2026-12-05 025438.png",
+      "Mount Aksara/Screenshot 2026-12-05 025506.png",
+      "Mount Aksara/Screenshot 2026-12-05 025544.png"
+    ]
+  },
+  {
+    id: "mount-sawit",
+    title: "Mount Sawit - Obstacle",
+    category: "nature",
+    categoryLabel: "Nature & Mount",
+    tags: ["Obby Trail", "Palm Environment", "Level Progression"],
+    description:
+      "Rintangan pendakian bertema perkebunan dan perbukitan sawit yang menggabungkan tantangan obstacle dengan nuansa lingkungan tropis.",
+    descriptionEn:
+      "Palm plantation-themed obstacle climb combining engaging obby progression with lush tropical hillside scenery.",
+    images: [
+      "Mount Sawit - Obstacle/Screenshot 2026-12-05 025847.png",
+      "Mount Sawit - Obstacle/Screenshot 2026-12-05 025915.png",
+      "Mount Sawit - Obstacle/Screenshot 2026-12-05 030045.png"
+    ]
+  }
+];
+
+const FLAG_ID = `<svg viewBox="0 0 24 16"><rect width="24" height="8" fill="#E11D48"/><rect y="8" width="24" height="8" fill="#FFFFFF"/></svg>`;
+const FLAG_US = `<svg viewBox="0 0 24 16"><rect width="24" height="16" fill="#FFFFFF"/><rect width="24" height="2" y="0" fill="#DC2626"/><rect width="24" height="2" y="4" fill="#DC2626"/><rect width="24" height="2" y="8" fill="#DC2626"/><rect width="24" height="2" y="12" fill="#DC2626"/><rect width="11" height="9" fill="#1D4ED8"/><circle cx="3" cy="2.5" r="0.8" fill="#FFF"/><circle cx="6" cy="2.5" r="0.8" fill="#FFF"/><circle cx="9" cy="2.5" r="0.8" fill="#FFF"/><circle cx="4.5" cy="4.8" r="0.8" fill="#FFF"/><circle cx="7.5" cy="4.8" r="0.8" fill="#FFF"/><circle cx="3" cy="7" r="0.8" fill="#FFF"/><circle cx="6" cy="7" r="0.8" fill="#FFF"/><circle cx="9" cy="7" r="0.8" fill="#FFF"/></svg>`;
+
+const I18N = {
+  id: {
+    utilityText: 'Open for Roblox Map Commissions &amp; Environment Design — <a href="#contact">Mulai diskusi di Discord</a>',
+    navHome: "Home",
+    navAbout: "About Me",
+    navProjects: "Projects",
+    navProjectsMobile: "Projects (15)",
+    navSocmed: "Sosial Media",
+    navOrder: "Order Now",
+    heroGreeting: "Halo, Saya",
+    heroBtnProjects: "Lihat 15 Proyek",
+    aboutTag: "// 01 — TENTANG SAYA",
+    aboutMeta: "BEKASI, 25 JUNI 2007 · SMK TEKNIK KOMPUTER &amp; JARINGAN (TKJ)",
+    aboutBio: `
+      <p>Perkenalkan, nama saya <strong>Reahan Aldi Pangestu Dhana Thani</strong>, meskipun banyak orang mengenal saya dengan nama <strong>Appdod</strong>. Saya lahir di Bekasi pada 25 Juni 2007 dan merupakan lulusan SMK jurusan Teknik Komputer dan Jaringan (TKJ).</p>
+      <p>Ketertarikan saya terhadap dunia pengembangan lingkungan virtual muncul sejak kelas 1 SMP, dan sejak tahun 2019 saya mulai mempelajari berbagai aspek desain secara mandiri. Setelah proses belajar yang konsisten selama lebih dari 6 tahun, pada tahun 2025 saya mulai menekuni bidang <strong>Map Building &amp; Environment Design</strong> secara lebih serius dan profesional.</p>
+      <p>Saya telah dipercaya berkontribusi dalam berbagai proyek besar, termasuk di <strong>Indo Hangout</strong>, serta menyelesaikan berbagai map build mulai dari studio modern, area event brand, kafe, hingga lingkungan alam yang imersif dan optimal.</p>
+      <p>Saya terus berkomitmen meningkatkan kualitas visual, pencahayaan, dan tata ruang agar setiap map yang saya bangun menghadirkan pengalaman terbaik bagi para pemain.</p>
+    `,
+    projectsTag: "// 02 — COMPLETE ARCHIVE",
+    projectsTitle: "Semua Karya &amp; Map Build",
+    filterAll: "Semua (15)",
+    connectTag: "// 03 — COLLABORATE &amp; ORDER",
+    connectTitle: "Mulai Proyek atau Terhubung",
+    connectSub: "Ingin memiliki map yang unik, detail, dan sesuai dengan konsep Anda? Mari berdiskusi dan wujudkan proyek impian Anda bersama saya.",
+    orderTitle: "Order Map Custom",
+    orderCopy: "Diskusikan kebutuhan proyek Anda bersama saya melalui Discord. Saya siap membantu mewujudkan map sesuai konsep yang Anda inginkan.",
+    orderItem4: "+ Konsultasi Konsep via Discord",
+    orderBtn: "Mulai Order via Discord &#8599;",
+    socmedBadge: "SOSIAL MEDIA",
+    socmedTitle: "Kolaborasi &amp; Update Karya",
+    socmedCopy: "Ingin berkolaborasi atau melihat update karya terbaru? Hubungi dan ikuti sosial media resmi saya di bawah ini.",
+    visitProfile: "Kunjungi Profil &#8599;",
+    joinServer: "Gabung Server &#8599;",
+    supportTitle: "DI DUKUNG OLEH",
+    photoSuffix: "FOTO",
+    phrases: [
+      "Roblox Map Builder & Environment Designer.",
+      "Menciptakan dunia virtual yang detail, atmosferik, dan optimal.",
+      "Berpengalaman 6 tahun+ di bidang Map Building & Environment Design."
+    ]
+  },
+  en: {
+    utilityText: 'Open for Roblox Map Commissions &amp; Environment Design — <a href="#contact">Discuss on Discord</a>',
+    navHome: "Home",
+    navAbout: "About Me",
+    navProjects: "Projects",
+    navProjectsMobile: "Projects (15)",
+    navSocmed: "Social Media",
+    navOrder: "Order Now",
+    heroGreeting: "Hi, I'm",
+    heroBtnProjects: "Explore 15 Builds",
+    aboutTag: "// 01 — ABOUT ME",
+    aboutMeta: "BEKASI, JUNE 25, 2007 · COMPUTER &amp; NETWORK ENGINEERING (TKJ)",
+    aboutBio: `
+      <p>Hello, my name is <strong>Reahan Aldi Pangestu Dhana Thani</strong>, though most people know me as <strong>Appdod</strong>. I was born in Bekasi on June 25, 2007, and graduated from vocational high school majoring in Computer and Network Engineering (TKJ).</p>
+      <p>My passion for building virtual worlds began in junior high school, and since 2019 I have been self-teaching various aspects of 3D and spatial design. After more than 6 years of consistent learning, in 2025 I began pursuing <strong>Map Building &amp; Environment Design</strong> professionally.</p>
+      <p>I have been trusted to contribute to major community projects, including <strong>Indo Hangout</strong>, delivering diverse builds ranging from modern photo studios and branded event spaces to cozy cafes and immersive natural landscapes.</p>
+      <p>I remain committed to refining visual quality, lighting, and spatial flow so every map I craft delivers a memorable experience for players.</p>
+    `,
+    projectsTag: "// 02 — COMPLETE ARCHIVE",
+    projectsTitle: "All Works &amp; Map Builds",
+    filterAll: "All (15)",
+    connectTag: "// 03 — COLLABORATE &amp; ORDER",
+    connectTitle: "Start a Project or Connect",
+    connectSub: "Looking for a unique, detailed map tailored to your concept? Let's discuss and bring your vision to life together.",
+    orderTitle: "Custom Map Commission",
+    orderCopy: "Discuss your project requirements with me on Discord. I am ready to help build a custom map that matches your exact concept.",
+    orderItem4: "+ Concept Consultation via Discord",
+    orderBtn: "Start Order on Discord &#8599;",
+    socmedBadge: "SOCIAL MEDIA",
+    socmedTitle: "Collaborate &amp; Follow Updates",
+    socmedCopy: "Want to collaborate or see my latest builds? Reach out and follow my official social media channels below.",
+    visitProfile: "Visit Profile &#8599;",
+    joinServer: "Join Server &#8599;",
+    supportTitle: "SUPPORTED BY",
+    photoSuffix: "PHOTOS",
+    phrases: [
+      "Roblox Map Builder & Environment Designer.",
+      "Crafting detailed, atmospheric, and optimized virtual worlds.",
+      "6+ years of experience in Map Building & Environment Design."
+    ]
+  }
+};
+
+let currentLang = localStorage.getItem("appdod_lang") || "id";
+
+function safeSrc(path) {
+  return encodeURI(path);
+}
+
+// Language Switcher
+function applyLanguage(lang) {
+  currentLang = lang;
+  localStorage.setItem("appdod_lang", lang);
+  document.documentElement.lang = lang;
+
+  const dict = I18N[lang];
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    const key = el.dataset.i18n;
+    if (dict[key]) {
+      el.innerHTML = dict[key];
+    }
+  });
+
+  const bioEl = document.getElementById("aboutBio");
+  if (bioEl) bioEl.innerHTML = dict.aboutBio;
+
+  const flagEl = document.getElementById("langFlag");
+  const codeEl = document.getElementById("langCode");
+  if (flagEl && codeEl) {
+    flagEl.innerHTML = lang === "id" ? FLAG_ID : FLAG_US;
+    codeEl.textContent = lang.toUpperCase();
+  }
+
+  renderProjectsGrid();
+  if (lbProject) updateLightboxText();
+}
+
+function initLanguageToggle() {
+  const btn = document.getElementById("langToggle");
+  if (!btn) return;
+  applyLanguage(currentLang);
+  btn.addEventListener("click", () => {
+    applyLanguage(currentLang === "id" ? "en" : "id");
+  });
+}
+
+// Preloader
+function initPreloader() {
+  const preloader = document.getElementById("preloader");
+  const bar = document.getElementById("preloaderBar");
+  const count = document.getElementById("preloaderCount");
+  let progress = 0;
+
+  const timer = setInterval(() => {
+    progress += Math.floor(Math.random() * 18) + 12;
+    if (progress >= 100) {
+      progress = 100;
+      clearInterval(timer);
+      bar.style.width = "100%";
+      count.textContent = "100%";
+      setTimeout(() => {
+        preloader.classList.add("is-done");
+      }, 220);
+    } else {
+      bar.style.width = `${progress}%`;
+      count.textContent = `${String(progress).padStart(3, "0")}%`;
+    }
+  }, 55);
+}
+
+// Mobile Menu
+function initMobileNav() {
+  const toggle = document.getElementById("mobileToggle");
+  const drawer = document.getElementById("mobileDrawer");
+  if (!toggle || !drawer) return;
+
+  toggle.addEventListener("click", () => {
+    const isOpen = drawer.classList.toggle("open");
+    toggle.setAttribute("aria-expanded", String(isOpen));
+  });
+
+  drawer.querySelectorAll("a").forEach((link) => {
+    link.addEventListener("click", () => {
+      drawer.classList.remove("open");
+      toggle.setAttribute("aria-expanded", "false");
+    });
+  });
+}
+
+// Hero 3D Perspective Grid + Mouse Parallax
+function initHeroGrid() {
+  const grid = document.getElementById("heroGrid");
+  if (!grid) return;
+
+  const tiles = PROJECTS.slice(0, 12).map((p) => p.images[0]);
+  grid.innerHTML = tiles
+    .map(
+      (img, i) => `
+      <div class="hero-grid-tile">
+        <img src="${safeSrc(img)}" alt="Preview ${i + 1}" loading="eager" />
+      </div>
+    `
+    )
+    .join("");
+
+  const hero = document.getElementById("home");
+  hero.addEventListener("mousemove", (e) => {
+    const rect = hero.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    grid.style.transform = `rotateX(${22 - y * 6}deg) rotateZ(${-6 + x * 4}deg) scale(1.12)`;
+  });
+}
+
+// Typewriter Role Subtitle
+function initTypewriter() {
+  const el = document.getElementById("typewriterText");
+  if (!el) return;
+
+  let pIdx = 0;
+  let cIdx = I18N[currentLang].phrases[0].length;
+  let deleting = true;
+
+  setTimeout(() => {
+    setInterval(() => {
+      const phrases = I18N[currentLang].phrases;
+      if (pIdx >= phrases.length) pIdx = 0;
+      const current = phrases[pIdx];
+      if (deleting) {
+        cIdx = Math.max(0, cIdx - 1);
+        el.textContent = current.slice(0, cIdx);
+        if (cIdx <= 0) {
+          deleting = false;
+          pIdx = (pIdx + 1) % phrases.length;
+        }
+      } else {
+        const nextPhrase = phrases[pIdx];
+        cIdx += 1;
+        el.textContent = nextPhrase.slice(0, cIdx);
+        if (cIdx >= nextPhrase.length) {
+          deleting = true;
+        }
+      }
+    }, 52);
+  }, 1600);
+}
+
+// Animated Diagonal Web / Mesh Background on Projects Section
+function initProjectsMesh() {
+  const canvas = document.getElementById("projectsMeshBg");
+  const section = document.getElementById("projects");
+  if (!canvas || !section) return;
+
+  const ctx = canvas.getContext("2d");
+  let width = 0;
+  let height = 0;
+  let offset = 0;
+
+  function resize() {
+    width = section.clientWidth;
+    height = section.clientHeight;
+    canvas.width = width;
+    canvas.height = height;
+  }
+
+  resize();
+  window.addEventListener("resize", resize);
+
+  function draw() {
+    ctx.clearRect(0, 0, width, height);
+    const gap = 64;
+    offset = (offset + 0.35) % gap;
+
+    ctx.lineWidth = 1;
+
+    ctx.strokeStyle = "rgba(23, 23, 23, 0.065)";
+    for (let x = -height + offset; x < width + height; x += gap) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x + height * 0.65, height);
+      ctx.stroke();
+    }
+
+    ctx.strokeStyle = "rgba(253, 85, 29, 0.08)";
+    for (let x = -height - offset; x < width + height; x += gap * 1.4) {
+      ctx.beginPath();
+      ctx.moveTo(x + height * 0.55, 0);
+      ctx.lineTo(x, height);
+      ctx.stroke();
+    }
+
+    requestAnimationFrame(draw);
+  }
+
+  draw();
+}
+
+// Projects Grid & Filtering
+let currentFilter = "all";
+
+function renderProjectsGrid() {
+  const grid = document.getElementById("projectsGrid");
+  if (!grid) return;
+
+  const filtered =
+    currentFilter === "all"
+      ? PROJECTS
+      : PROJECTS.filter((p) => p.category === currentFilter);
+
+  const photoLabel = I18N[currentLang].photoSuffix;
+
+  grid.innerHTML = filtered
+    .map((p) => {
+      const desc = currentLang === "en" && p.descriptionEn ? p.descriptionEn : p.description;
+      return `
+      <article class="project-card" data-id="${p.id}" tabindex="0">
+        <div class="project-thumb">
+          <img src="${safeSrc(p.images[0])}" alt="${p.title}" loading="lazy" />
+          <span class="project-count-pill mono">${p.images.length} ${photoLabel}</span>
+        </div>
+        <div class="project-body">
+          <span class="project-cat mono">${p.categoryLabel}</span>
+          <h3>${p.title}</h3>
+          <p>${desc}</p>
+          <div class="project-tags mono">
+            ${p.tags.map((tag) => `<span>${tag}</span>`).join("")}
+          </div>
+        </div>
+      </article>
+    `;
+    })
+    .join("");
+
+  grid.querySelectorAll(".project-card").forEach((card) => {
+    const openHandler = () => {
+      const found = PROJECTS.find((p) => p.id === card.dataset.id);
+      if (found) openLightbox(found, 0);
+    };
+    card.addEventListener("click", openHandler);
+    card.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openHandler();
+      }
+    });
+  });
+
+  animateProjectCards();
+}
+
+function animateProjectCards() {
+  if (typeof gsap === "undefined") return;
+  const cards = gsap.utils.toArray(".project-card");
+  if (!cards.length) return;
+
+  if (typeof ScrollTrigger !== "undefined") {
+    ScrollTrigger.batch(cards, {
+      start: "top 90%",
+      once: true,
+      onEnter: (batch) => {
+        gsap.fromTo(
+          batch,
+          { y: 42, scale: 0.96, opacity: 0 },
+          {
+            y: 0,
+            scale: 1,
+            opacity: 1,
+            duration: 0.72,
+            stagger: 0.08,
+            ease: "power3.out",
+            overwrite: true
+          }
+        );
+      }
+    });
+  } else {
+    gsap.fromTo(
+      cards,
+      { y: 36, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.65, stagger: 0.06, ease: "power3.out" }
+    );
+  }
+}
+
+function initFilterBar() {
+  const buttons = document.querySelectorAll(".filter-btn");
+  buttons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      buttons.forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentFilter = btn.dataset.filter;
+      renderProjectsGrid();
+    });
+  });
+}
+
+// Smooth Slide Lightbox Modal
+let lbProject = null;
+let lbIdx = 0;
+let isSliding = false;
+
+function openLightbox(project, startIdx = 0) {
+  lbProject = project;
+  lbIdx = startIdx;
+  const modal = document.getElementById("lightbox");
+  const imgEl = document.getElementById("lightboxImg");
+
+  imgEl.className = "";
+  imgEl.src = safeSrc(lbProject.images[lbIdx]);
+  imgEl.alt = `${lbProject.title} screenshot ${lbIdx + 1}`;
+  updateLightboxText();
+  renderLightboxThumbs();
+
+  modal.classList.add("open");
+  modal.setAttribute("aria-hidden", "false");
+  document.body.style.overflow = "hidden";
+}
+
+function closeLightbox() {
+  const modal = document.getElementById("lightbox");
+  modal.classList.remove("open");
+  modal.setAttribute("aria-hidden", "true");
+  document.body.style.overflow = "";
+}
+
+function updateLightboxText() {
+  if (!lbProject) return;
+  const imgs = lbProject.images;
+  document.getElementById("lightboxCat").textContent = `${lbProject.categoryLabel.toUpperCase()} — ${lbIdx + 1} / ${imgs.length}`;
+  document.getElementById("lightboxTitle").textContent = lbProject.title;
+  document.getElementById("lightboxDesc").textContent =
+    currentLang === "en" && lbProject.descriptionEn ? lbProject.descriptionEn : lbProject.description;
+
+  const extraWrap = document.getElementById("lightboxExtraLink");
+  if (lbProject.link) {
+    const label = currentLang === "en" && lbProject.linkLabelEn ? lbProject.linkLabelEn : (lbProject.linkLabel || "Lihat Map");
+    extraWrap.innerHTML = `<a href="${lbProject.link}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">${label} &#8599;</a>`;
+  } else {
+    extraWrap.innerHTML = "";
+  }
+}
+
+function renderLightboxThumbs() {
+  if (!lbProject) return;
+  const imgs = lbProject.images;
+  const thumbs = document.getElementById("lightboxThumbs");
+  thumbs.innerHTML = imgs
+    .map(
+      (src, i) => `
+      <button class="lightbox-thumb ${i === lbIdx ? "active" : ""}" data-idx="${i}" type="button">
+        <img src="${safeSrc(src)}" alt="Thumb ${i + 1}" />
+      </button>
+    `
+    )
+    .join("");
+
+  thumbs.querySelectorAll(".lightbox-thumb").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const targetIdx = Number(btn.dataset.idx);
+      if (targetIdx === lbIdx) return;
+      const dir = targetIdx > lbIdx ? "next" : "prev";
+      slideLightboxTo(targetIdx, dir);
+    });
+  });
+}
+
+function slideLightboxTo(targetIdx) {
+  if (!lbProject) return;
+  const imgs = lbProject.images;
+  const total = imgs.length;
+  lbIdx = ((targetIdx % total) + total) % total;
+
+  const imgEl = document.getElementById("lightboxImg");
+  imgEl.src = safeSrc(imgs[lbIdx]);
+  imgEl.alt = `${lbProject.title} screenshot ${lbIdx + 1}`;
+  updateLightboxText();
+  renderLightboxThumbs();
+}
+
+function initLightbox() {
+  document.getElementById("lightboxClose").addEventListener("click", closeLightbox);
+  document.getElementById("lightboxBackdrop").addEventListener("click", closeLightbox);
+  document.getElementById("lightboxPrev").addEventListener("click", () => {
+    slideLightboxTo(lbIdx - 1, "prev");
+  });
+  document.getElementById("lightboxNext").addEventListener("click", () => {
+    slideLightboxTo(lbIdx + 1, "next");
+  });
+
+  // Touch swipe support on lightbox stage
+  const stage = document.querySelector(".lightbox-stage");
+  let touchStartX = 0;
+  stage.addEventListener(
+    "touchstart",
+    (e) => {
+      touchStartX = e.changedTouches[0].clientX;
+    },
+    { passive: true }
+  );
+  stage.addEventListener(
+    "touchend",
+    (e) => {
+      const diff = e.changedTouches[0].clientX - touchStartX;
+      if (Math.abs(diff) > 40) {
+        playBubbleSound();
+        if (diff < 0) slideLightboxTo(lbIdx + 1, "next");
+        else slideLightboxTo(lbIdx - 1, "prev");
+      }
+    },
+    { passive: true }
+  );
+
+  document.addEventListener("keydown", (e) => {
+    const modal = document.getElementById("lightbox");
+    if (!modal.classList.contains("open")) return;
+    if (e.key === "Escape") closeLightbox();
+    if (e.key === "ArrowLeft") slideLightboxTo(lbIdx - 1, "prev");
+    if (e.key === "ArrowRight") slideLightboxTo(lbIdx + 1, "next");
+  });
+}
+
+// Web Audio API Sound Effects (Click, Bubble, Scroll)
+let soundEnabled = localStorage.getItem("appdod_sound") !== "off";
+let audioCtx = null;
+
+function ensureAudio() {
+  if (!soundEnabled) return null;
+  if (!audioCtx) {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return null;
+    audioCtx = new AudioContextClass();
+  }
+  if (audioCtx.state === "suspended") {
+    audioCtx.resume().catch(() => {});
+  }
+  return audioCtx;
+}
+
+function playClickSound() {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+
+  osc.type = "triangle";
+  osc.frequency.setValueAtTime(900, now);
+  osc.frequency.exponentialRampToValueAtTime(220, now + 0.045);
+
+  gain.gain.setValueAtTime(0.18, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + 0.055);
+}
+
+function playBubbleSound() {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+
+  osc.type = "sine";
+  osc.frequency.setValueAtTime(300, now);
+  osc.frequency.exponentialRampToValueAtTime(680, now + 0.09);
+
+  gain.gain.setValueAtTime(0.075, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + 0.115);
+}
+
+function playScrollTick() {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+
+  osc.type = "sine";
+  osc.frequency.setValueAtTime(220, now);
+  osc.frequency.exponentialRampToValueAtTime(110, now + 0.03);
+
+  gain.gain.setValueAtTime(0.025, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + 0.04);
+}
+
+function initSoundFX() {
+  const toggleBtn = document.getElementById("soundToggle");
+  const iconOn = document.getElementById("soundIconOn");
+  const iconOff = document.getElementById("soundIconOff");
+
+  function updateToggleUI() {
+    if (!toggleBtn) return;
+    toggleBtn.classList.toggle("is-muted", !soundEnabled);
+    if (iconOn) iconOn.style.display = soundEnabled ? "block" : "none";
+    if (iconOff) iconOff.style.display = soundEnabled ? "none" : "block";
+  }
+
+  updateToggleUI();
+
+  if (toggleBtn) {
+    toggleBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      soundEnabled = !soundEnabled;
+      localStorage.setItem("appdod_sound", soundEnabled ? "on" : "off");
+      updateToggleUI();
+      if (soundEnabled) playBubbleSound();
+    });
+  }
+
+  // Click sound for buttons, links, filters, and project cards
+  document.addEventListener("click", (e) => {
+    const target = e.target.closest("a, button, .project-card");
+    if (!target || target.id === "soundToggle") return;
+
+    if (
+      target.classList.contains("lightbox-arrow") ||
+      target.classList.contains("lightbox-thumb")
+    ) {
+      playBubbleSound();
+    } else {
+      playClickSound();
+    }
+  });
+
+  // Subtle bubble sound on card hover (fires once per card entry, no spam)
+  let activeHoverCard = null;
+  let lastBubbleTime = 0;
+
+  document.addEventListener("pointerover", (e) => {
+    const card = e.target.closest(".project-card");
+    if (card && card !== activeHoverCard) {
+      activeHoverCard = card;
+      const now = performance.now();
+      if (now - lastBubbleTime > 150) {
+        lastBubbleTime = now;
+        playBubbleSound();
+      }
+    } else if (!card) {
+      activeHoverCard = null;
+    }
+  });
+
+  // Subtle scroll tick throttled by distance
+  let lastScrollY = window.scrollY;
+  let lastTickTime = 0;
+  window.addEventListener(
+    "scroll",
+    () => {
+      const now = performance.now();
+      const delta = Math.abs(window.scrollY - lastScrollY);
+      if (delta > 140 && now - lastTickTime > 90) {
+        lastScrollY = window.scrollY;
+        lastTickTime = now;
+        playScrollTick();
+      }
+    },
+    { passive: true }
+  );
+}
+
+// GSAP Scroll & Entrance Motion
+function initAnimations() {
+  if (typeof gsap === "undefined") return;
+  if (typeof ScrollTrigger !== "undefined") {
+    gsap.registerPlugin(ScrollTrigger);
+  }
+
+  gsap.from(".hero-pill, .hero-title, .hero-subtitle, .hero-ctas, .hero-proof", {
+    y: 28,
+    opacity: 0,
+    duration: 0.85,
+    stagger: 0.1,
+    ease: "power3.out",
+    delay: 0.3
+  });
+
+  if (typeof ScrollTrigger !== "undefined") {
+    gsap.from(".about-heading, .about-bio p", {
+      scrollTrigger: {
+        trigger: ".about-section",
+        start: "top 82%",
+        once: true
+      },
+      y: 28,
+      opacity: 0,
+      duration: 0.75,
+      stagger: 0.09,
+      ease: "power3.out"
+    });
+
+    gsap.utils.toArray(".arch-cell").forEach((cell, i) => {
+      gsap.from(cell, {
+        scrollTrigger: {
+          trigger: cell,
+          start: "top 88%",
+          once: true
+        },
+        y: 24,
+        opacity: 0,
+        duration: 0.6,
+        delay: (i % 3) * 0.08,
+        ease: "power3.out"
+      });
+    });
+
+    gsap.from(".projects-header", {
+      scrollTrigger: {
+        trigger: ".projects-section",
+        start: "top 84%",
+        once: true
+      },
+      y: 28,
+      opacity: 0,
+      duration: 0.75,
+      ease: "power3.out"
+    });
+
+    gsap.from(".connect-head, .connect-card", {
+      scrollTrigger: {
+        trigger: ".connect-section",
+        start: "top 84%",
+        once: true
+      },
+      y: 32,
+      opacity: 0,
+      duration: 0.75,
+      stagger: 0.12,
+      ease: "power3.out"
+    });
+
+    gsap.from(".support-inner", {
+      scrollTrigger: {
+        trigger: ".support-section",
+        start: "top 90%",
+        once: true
+      },
+      y: 22,
+      opacity: 0,
+      duration: 0.7,
+      ease: "power3.out"
+    });
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  initPreloader();
+  initMobileNav();
+  initHeroGrid();
+  initLanguageToggle();
+  initTypewriter();
+  initProjectsMesh();
+  initFilterBar();
+  initLightbox();
+  initSoundFX();
+  initAnimations();
+});
