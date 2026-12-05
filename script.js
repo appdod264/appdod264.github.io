@@ -267,6 +267,8 @@ const I18N = {
     utilityText: 'Open for Roblox Map Commissions &amp; Environment Design — <a href="#contact">Mulai diskusi di Discord</a>',
     navHome: "Home",
     navAbout: "About Me",
+    navGames: "Games",
+    navGamesMobile: "Games (4)",
     navProjects: "Projects",
     navProjectsMobile: "Projects (15)",
     navSocmed: "Sosial Media",
@@ -281,10 +283,18 @@ const I18N = {
       <p>Saya telah dipercaya berkontribusi dalam berbagai proyek besar, termasuk di <strong>Indo Hangout</strong>, serta menyelesaikan berbagai map build mulai dari studio modern, area event brand, kafe, hingga lingkungan alam yang imersif dan optimal.</p>
       <p>Saya terus berkomitmen meningkatkan kualitas visual, pencahayaan, dan tata ruang agar setiap map yang saya bangun menghadirkan pengalaman terbaik bagi para pemain.</p>
     `,
-    projectsTag: "// 02 — COMPLETE ARCHIVE",
+    gamesTag: "// 02 — GAME DEVELOPMENT",
+    gamesTitle: "Game Roblox yang Saya Kembangkan",
+    gamesSub: "Koleksi pengalaman game Roblox yang turut saya bangun. Klik tombol Play untuk langsung menuju halaman resmi di Roblox.",
+    gameAnmuDesc: "Pengalaman horor atmosferik dengan ketegangan psikologis dan desain lingkungan lorong gelap yang mencekam.",
+    gameAksaraDesc: "Petualangan pendakian gunung dengan jalur menanjak, vegetasi alami, dan pemandangan puncak yang luas.",
+    gameBentenganDesc: "Permainan tradisional bentengan versi Roblox yang seru dengan arena kompetitif dan mekanik tim cepat.",
+    gameBantalDesc: "Pertarungan bantal seru di arena yang penuh aksi, ringan dimainkan bersama teman dan komunitas.",
+    playOnRoblox: "&#9654; Mainkan di Roblox",
+    projectsTag: "// 03 — COMPLETE ARCHIVE",
     projectsTitle: "Semua Karya &amp; Map Build",
     filterAll: "Semua (15)",
-    connectTag: "// 03 — COLLABORATE &amp; ORDER",
+    connectTag: "// 04 — COLLABORATE &amp; ORDER",
     connectTitle: "Mulai Proyek atau Terhubung",
     connectSub: "Ingin memiliki map yang unik, detail, dan sesuai dengan konsep Anda? Mari berdiskusi dan wujudkan proyek impian Anda bersama saya.",
     orderTitle: "Order Map Custom",
@@ -309,6 +319,8 @@ const I18N = {
     utilityText: 'Open for Roblox Map Commissions &amp; Environment Design — <a href="#contact">Discuss on Discord</a>',
     navHome: "Home",
     navAbout: "About Me",
+    navGames: "Games",
+    navGamesMobile: "Games (4)",
     navProjects: "Projects",
     navProjectsMobile: "Projects (15)",
     navSocmed: "Social Media",
@@ -323,10 +335,18 @@ const I18N = {
       <p>I have been trusted to contribute to major community projects, including <strong>Indo Hangout</strong>, delivering diverse builds ranging from modern photo studios and branded event spaces to cozy cafes and immersive natural landscapes.</p>
       <p>I remain committed to refining visual quality, lighting, and spatial flow so every map I craft delivers a memorable experience for players.</p>
     `,
-    projectsTag: "// 02 — COMPLETE ARCHIVE",
+    gamesTag: "// 02 — GAME DEVELOPMENT",
+    gamesTitle: "Roblox Games I Developed",
+    gamesSub: "A collection of Roblox experiences I helped develop. Click Play to jump straight to the official Roblox page.",
+    gameAnmuDesc: "Atmospheric horror experience featuring psychological tension and eerie dark corridor level design.",
+    gameAksaraDesc: "Mountain climbing adventure with scenic trails, natural foliage, and expansive summit views.",
+    gameBentenganDesc: "Classic Indonesian traditional Bentengan game on Roblox with competitive arenas and fast-paced team mechanics.",
+    gameBantalDesc: "Action-packed pillow fight arena built for fun, casual matches with friends and the community.",
+    playOnRoblox: "&#9654; Play on Roblox",
+    projectsTag: "// 03 — COMPLETE ARCHIVE",
     projectsTitle: "All Works &amp; Map Builds",
     filterAll: "All (15)",
-    connectTag: "// 03 — COLLABORATE &amp; ORDER",
+    connectTag: "// 04 — COLLABORATE &amp; ORDER",
     connectTitle: "Start a Project or Connect",
     connectSub: "Looking for a unique, detailed map tailored to your concept? Let's discuss and bring your vision to life together.",
     orderTitle: "Custom Map Commission",
@@ -1016,6 +1036,19 @@ function initAnimations() {
       });
     });
 
+    gsap.from(".games-header, .game-card", {
+      scrollTrigger: {
+        trigger: ".games-section",
+        start: "top 84%",
+        once: true
+      },
+      y: 28,
+      opacity: 0,
+      duration: 0.72,
+      stagger: 0.1,
+      ease: "power3.out"
+    });
+
     gsap.from(".projects-header", {
       scrollTrigger: {
         trigger: ".projects-section",
@@ -1059,7 +1092,7 @@ function initAnimations() {
 function initInteractive3D() {
   if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
 
-  const cardSelector = ".project-card, .arch-cell, .connect-card";
+  const cardSelector = ".project-card, .arch-cell, .connect-card, .game-card";
   const btnSelector = ".btn, .filter-btn, .lang-toggle, .sound-toggle, .footer-icon-btn";
   const allSelector = `${cardSelector}, ${btnSelector}`;
   let activeEl = null;
@@ -1067,9 +1100,10 @@ function initInteractive3D() {
   document.addEventListener("mousemove", (e) => {
     let el = e.target.closest(allSelector);
 
-    // If hovering a button inside .connect-card, tilt the outer .connect-card instead so they don't clash
-    if (el && !el.matches(cardSelector) && el.closest(".connect-card")) {
-      el = el.closest(".connect-card");
+    // If hovering a button inside .connect-card or .game-card, tilt the outer card instead
+    if (el && !el.matches(cardSelector)) {
+      const parentCard = el.closest(".connect-card, .game-card");
+      if (parentCard) el = parentCard;
     }
 
     if (activeEl && activeEl !== el) {
@@ -1109,6 +1143,37 @@ function initInteractive3D() {
   });
 }
 
+// Games Horizontal Slider Controls
+function initGamesSlider() {
+  const track = document.getElementById("gamesTrack");
+  const prevBtn = document.getElementById("gamesPrev");
+  const nextBtn = document.getElementById("gamesNext");
+  const dots = document.querySelectorAll("#gamesDots .games-dot");
+  if (!track || !prevBtn || !nextBtn) return;
+
+  const getStep = () => {
+    const card = track.querySelector(".game-card");
+    return card ? (card.offsetWidth + 20) * (window.innerWidth > 980 ? 2 : 1) : 500;
+  };
+
+  const updateDots = () => {
+    if (!dots.length) return;
+    const maxScroll = track.scrollWidth - track.clientWidth;
+    const activeIdx = maxScroll > 0 && track.scrollLeft > maxScroll * 0.45 ? 1 : 0;
+    dots.forEach((d, i) => d.classList.toggle("active", i === activeIdx));
+  };
+
+  prevBtn.addEventListener("click", () => {
+    track.scrollBy({ left: -getStep(), behavior: "smooth" });
+  });
+
+  nextBtn.addEventListener("click", () => {
+    track.scrollBy({ left: getStep(), behavior: "smooth" });
+  });
+
+  track.addEventListener("scroll", updateDots, { passive: true });
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   initPreloader();
   initMobileNav();
@@ -1118,6 +1183,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initProjectsMesh();
   initFilterBar();
   initLightbox();
+  initGamesSlider();
   initSoundFX();
   initInteractive3D();
   initAnimations();

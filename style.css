@@ -74,7 +74,7 @@ a {
 /* Seamless Torn Paper Transitions */
 .torn-edge {
   position: absolute;
-  top: 0;
+  bottom: -1px;
   left: 0;
   width: 100%;
   height: 36px;
@@ -90,19 +90,23 @@ a {
 }
 
 .torn-about {
-  color: #100f10;
+  color: #181719;
+}
+
+.torn-games {
+  color: var(--bg-dark);
 }
 
 .torn-projects {
-  color: var(--bg-dark);
-}
-
-.torn-connect {
   color: var(--bg-stone);
 }
 
-.torn-footer {
+.torn-connect {
   color: var(--bg-dark);
+}
+
+.torn-footer {
+  color: var(--bg-deep);
 }
 
 @media (max-width: 768px) {
@@ -668,7 +672,7 @@ a {
 /* About & Architectural Hairline Grid */
 .about-section {
   position: relative;
-  background: var(--bg-dark);
+  background: #181719;
   padding: 88px 0 96px;
 }
 
@@ -735,6 +739,138 @@ a {
   font-size: 0.84rem;
   color: var(--text-light-muted);
   line-height: 1.5;
+}
+
+/* Game Development Section (Simple 2-Card Slider) */
+.games-section {
+  position: relative;
+  background: var(--bg-dark);
+  padding: 76px 0 96px;
+}
+
+.games-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 30px;
+}
+
+.games-nav-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px;
+  background: var(--bg-deep);
+  border: 1px solid var(--border-dark);
+  border-radius: var(--radius-pill);
+}
+
+.games-nav-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface-elevated);
+  border: 1px solid transparent;
+  color: var(--text-light);
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.games-nav-btn:hover {
+  background: var(--accent);
+  color: #0a0a0a;
+  transform: scale(1.06);
+}
+
+.games-dots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 4px;
+}
+
+.games-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--border-dark);
+  transition: width 0.25s ease, background-color 0.25s ease;
+}
+
+.games-dot.active {
+  width: 22px;
+  background: var(--accent);
+}
+
+.games-track {
+  display: flex;
+  gap: 20px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  padding: 6px 2px;
+}
+
+.games-track::-webkit-scrollbar {
+  display: none;
+}
+
+.game-card {
+  flex: 0 0 calc(50% - 10px);
+  scroll-snap-align: start;
+  background: var(--bg-deep);
+  border: 1px solid var(--border-dark);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.game-logo-img {
+  width: 118px;
+  height: 118px;
+  border-radius: var(--radius-md);
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid var(--border-dark);
+}
+
+.game-simple-info {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+
+.game-studio {
+  font-size: 0.74rem;
+  color: var(--accent);
+}
+
+.game-simple-info h3 {
+  font-size: 1.24rem;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.game-play-btn {
+  width: 100%;
+  padding: 10px 18px;
+  font-size: 0.86rem;
+  margin-top: 4px;
 }
 
 /* Projects Library with Moving Diagonal Web & Floating UGC Icons */
@@ -1095,9 +1231,10 @@ a {
 
 /* Di Dukung Oleh (Pure White Logos) */
 .support-section {
+  position: relative;
   background: var(--bg-dark);
   border-top: 1px solid var(--border-dark);
-  padding: 56px 0;
+  padding: 56px 0 76px;
 }
 
 .support-inner {
@@ -1228,13 +1365,15 @@ a {
   width: min(980px, 95vw);
   max-height: 92vh;
   overflow-y: auto;
-  background: var(--bg-dark);
-  border: 1px solid var(--border-dark);
-  border-radius: var(--radius-lg);
-  padding: 22px;
+  background: linear-gradient(180deg, #1b1a1c 0%, #111012 100%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-top: 2px solid rgba(34, 211, 238, 0.55);
+  border-radius: 22px;
+  padding: 24px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 18px;
+  box-shadow: 0 32px 90px rgba(0, 0, 0, 0.72), 0 0 40px rgba(34, 211, 238, 0.08);
 }
 
 .lightbox-header {
@@ -1245,35 +1384,47 @@ a {
 }
 
 .lightbox-cat {
-  font-size: 0.72rem;
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 600;
   color: var(--accent);
-  letter-spacing: 0.08em;
+  background: rgba(34, 211, 238, 0.1);
+  border: 1px solid rgba(34, 211, 238, 0.25);
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  letter-spacing: 0.06em;
+  margin-bottom: 6px;
 }
 
 .lightbox-header h3 {
-  font-size: 1.35rem;
+  font-size: 1.4rem;
+  letter-spacing: -0.02em;
 }
 
 .lightbox-close {
-  background: var(--surface-elevated);
-  border: 1px solid var(--border-dark);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   color: var(--text-light);
-  padding: 7px 12px;
-  border-radius: var(--radius-sm);
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
   cursor: pointer;
   font-size: 0.74rem;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
 }
 
 .lightbox-close:hover {
   border-color: var(--accent);
-  color: var(--accent);
+  background: var(--accent);
+  color: #0a0a0a;
+  transform: scale(1.04);
 }
 
 .lightbox-stage {
   position: relative;
   aspect-ratio: 16 / 9;
-  background: #000;
-  border-radius: var(--radius-md);
+  background: #080809;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
   overflow: hidden;
   touch-action: pan-y;
 }
@@ -1288,18 +1439,30 @@ a {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  width: 42px;
-  height: 42px;
-  background: rgba(20, 19, 20, 0.8);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  width: 46px;
+  height: 46px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(20, 19, 20, 0.72);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
   color: #fff;
-  border-radius: var(--radius-sm);
+  border-radius: 50%;
   cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
 
-.lightbox-arrow.prev { left: 12px; }
-.lightbox-arrow.next { right: 12px; }
-.lightbox-arrow:hover { background: var(--accent); border-color: var(--accent); }
+.lightbox-arrow.prev { left: 14px; }
+.lightbox-arrow.next { right: 14px; }
+
+.lightbox-arrow:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #0a0a0a;
+  box-shadow: 0 0 22px rgba(34, 211, 238, 0.45);
+  transform: translateY(-50%) scale(1.08);
+}
 
 .lightbox-footer p {
   font-size: 0.9rem;
@@ -1366,6 +1529,10 @@ a {
   .about-top,
   .connect-grid {
     grid-template-columns: 1fr;
+  }
+
+  .game-card {
+    flex: 0 0 84vw;
   }
 
   .arch-grid,
