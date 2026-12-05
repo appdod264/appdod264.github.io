@@ -529,7 +529,7 @@ function initProjectsMesh() {
       ctx.stroke();
     }
 
-    ctx.strokeStyle = "rgba(253, 85, 29, 0.08)";
+    ctx.strokeStyle = "rgba(6, 182, 212, 0.11)";
     for (let x = -height - offset; x < width + height; x += gap * 1.4) {
       ctx.beginPath();
       ctx.moveTo(x + height * 0.55, 0);
@@ -601,7 +601,7 @@ function animateProjectCards() {
   const cards = gsap.utils.toArray(".project-card");
   if (!cards.length) return;
 
-  if (window.innerWidth <= 640) {
+  if (window.innerWidth <= 768) {
     gsap.set(cards, { y: 0, scale: 1, opacity: 1 });
     return;
   }
@@ -821,7 +821,7 @@ function playBubbleSound() {
   osc.frequency.setValueAtTime(300, now);
   osc.frequency.exponentialRampToValueAtTime(680, now + 0.09);
 
-  gain.gain.setValueAtTime(0.075, now);
+  gain.gain.setValueAtTime(0.08, now);
   gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
 
   osc.connect(gain);
@@ -854,15 +854,44 @@ function initSoundFX() {
   const toggleBtn = document.getElementById("soundToggle");
   const iconOn = document.getElementById("soundIconOn");
   const iconOff = document.getElementById("soundIconOff");
+  const bgm = document.getElementById("bgmAudio");
+
+  if (bgm) {
+    bgm.volume = 0.35;
+  }
+
+  function startBgmIfAllowed() {
+    if (!bgm || !soundEnabled) return;
+    if (bgm.paused) {
+      bgm.play().catch(() => {});
+    }
+  }
 
   function updateToggleUI() {
     if (!toggleBtn) return;
     toggleBtn.classList.toggle("is-muted", !soundEnabled);
     if (iconOn) iconOn.style.display = soundEnabled ? "block" : "none";
     if (iconOff) iconOff.style.display = soundEnabled ? "none" : "block";
+    if (bgm) {
+      if (soundEnabled) {
+        bgm.play().catch(() => {});
+      } else {
+        bgm.pause();
+      }
+    }
   }
 
   updateToggleUI();
+
+  // Start background music on visitor interaction whenever sound is enabled
+  const tryUnlockBgm = () => {
+    if (!bgm || !soundEnabled) return;
+    if (bgm.paused) {
+      bgm.play().catch(() => {});
+    }
+  };
+  document.addEventListener("pointerdown", tryUnlockBgm, { passive: true });
+  document.addEventListener("keydown", tryUnlockBgm, { passive: true });
 
   if (toggleBtn) {
     toggleBtn.addEventListener("click", (e) => {
