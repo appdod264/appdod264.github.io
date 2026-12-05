@@ -1263,14 +1263,59 @@ a {
   }
 }
 
+.mobile-swipe-hint {
+  display: none;
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--text-dark-muted);
+  margin-top: 14px;
+}
+
 @media (max-width: 640px) {
   .hero-grid-perspective {
     grid-template-columns: repeat(2, 1fr);
   }
 
-  .arch-grid,
+  .arch-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .arch-cell {
+    padding: 16px 14px;
+  }
+
+  .arch-cell h3 {
+    font-size: 0.92rem;
+  }
+
+  .arch-cell p {
+    font-size: 0.76rem;
+  }
+
   .projects-grid {
-    grid-template-columns: 1fr;
+    display: grid;
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 80vw;
+    gap: 14px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 12px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .projects-grid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .project-card {
+    scroll-snap-align: start;
+  }
+
+  .mobile-swipe-hint {
+    display: block;
   }
 
   .connect-card {

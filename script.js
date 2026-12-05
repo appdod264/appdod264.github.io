@@ -297,6 +297,7 @@ const I18N = {
     visitProfile: "Kunjungi Profil &#8599;",
     joinServer: "Gabung Server &#8599;",
     supportTitle: "DI DUKUNG OLEH",
+    swipeHint: "&#8592; Geser ke samping untuk melihat karya lainnya &#8594;",
     photoSuffix: "FOTO",
     phrases: [
       "Roblox Map Builder & Environment Designer.",
@@ -338,6 +339,7 @@ const I18N = {
     visitProfile: "Visit Profile &#8599;",
     joinServer: "Join Server &#8599;",
     supportTitle: "SUPPORTED BY",
+    swipeHint: "&#8592; Swipe sideways to explore more builds &#8594;",
     photoSuffix: "PHOTOS",
     phrases: [
       "Roblox Map Builder & Environment Designer.",
@@ -598,6 +600,11 @@ function animateProjectCards() {
   if (typeof gsap === "undefined") return;
   const cards = gsap.utils.toArray(".project-card");
   if (!cards.length) return;
+
+  if (window.innerWidth <= 640) {
+    gsap.set(cards, { y: 0, scale: 1, opacity: 1 });
+    return;
+  }
 
   if (typeof ScrollTrigger !== "undefined") {
     ScrollTrigger.batch(cards, {
