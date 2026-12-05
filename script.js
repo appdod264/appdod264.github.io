@@ -1055,18 +1055,22 @@ function initAnimations() {
   }
 }
 
-// Interactive 3D Tilt Following Mouse for Cards & Buttons
+// Interactive 3D Tilt Following Mouse for Cards & Standalone Buttons
 function initInteractive3D() {
   if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
 
-  const cardSelector = ".project-card, .arch-cell, .connect-card, .social-row";
+  const cardSelector = ".project-card, .arch-cell, .connect-card";
   const btnSelector = ".btn, .filter-btn, .lang-toggle, .sound-toggle, .footer-icon-btn";
   const allSelector = `${cardSelector}, ${btnSelector}`;
-
   let activeEl = null;
 
   document.addEventListener("mousemove", (e) => {
-    const el = e.target.closest(allSelector);
+    let el = e.target.closest(allSelector);
+
+    // If hovering a button inside .connect-card, tilt the outer .connect-card instead so they don't clash
+    if (el && !el.matches(cardSelector) && el.closest(".connect-card")) {
+      el = el.closest(".connect-card");
+    }
 
     if (activeEl && activeEl !== el) {
       activeEl.classList.remove("tilt-active");
@@ -1084,17 +1088,14 @@ function initInteractive3D() {
     const px = (e.clientX - rect.left) / rect.width - 0.5;
     const py = (e.clientY - rect.top) / rect.height - 0.5;
 
-    const isCard = el.matches(cardSelector);
-    if (isCard) {
-      const rx = (-py * 9).toFixed(2);
-      const ry = (px * 10).toFixed(2);
-      el.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-4px) scale(1.015)`;
+    if (el.matches(cardSelector)) {
+      const rx = (-py * 8).toFixed(2);
+      const ry = (px * 9).toFixed(2);
+      el.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) scale(1.015)`;
     } else {
-      const rx = (-py * 14).toFixed(2);
-      const ry = (px * 16).toFixed(2);
-      const tx = (px * 4).toFixed(2);
-      const ty = (py * 4).toFixed(2);
-      el.style.transform = `perspective(500px) rotateX(${rx}deg) rotateY(${ry}deg) translate3d(${tx}px, ${ty}px, 0) scale(1.04)`;
+      const rx = (-py * 12).toFixed(2);
+      const ry = (px * 14).toFixed(2);
+      el.style.transform = `perspective(550px) rotateX(${rx}deg) rotateY(${ry}deg) scale(1.04)`;
     }
   });
 
