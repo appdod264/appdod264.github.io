@@ -435,20 +435,37 @@ function initMobileNav() {
   });
 }
 
-// Hero 3D Perspective Grid + Mouse Parallax
+// Hero 3D Perspective Grid + Infinite Leftward Marquee + Mouse Parallax
 function initHeroGrid() {
   const grid = document.getElementById("heroGrid");
   if (!grid) return;
 
-  const tiles = PROJECTS.slice(0, 12).map((p) => p.images[0]);
-  grid.innerHTML = tiles
-    .map(
-      (img, i) => `
-      <div class="hero-grid-tile">
-        <img src="${safeSrc(img)}" alt="Preview ${i + 1}" loading="eager" />
-      </div>
-    `
-    )
+  const allCovers = PROJECTS.map((p) => p.images[0]);
+  const rows = [
+    { items: allCovers.slice(0, 5), speedClass: "" },
+    { items: allCovers.slice(5, 10), speedClass: "slow" },
+    { items: allCovers.slice(10, 15), speedClass: "fast" }
+  ];
+
+  grid.innerHTML = rows
+    .map((row) => {
+      const doubled = [...row.items, ...row.items];
+      return `
+        <div class="hero-marquee-row ${row.speedClass}">
+          <div class="hero-marquee-track">
+            ${doubled
+              .map(
+                (img, i) => `
+                <div class="hero-grid-tile">
+                  <img src="${safeSrc(img)}" alt="Preview ${i + 1}" loading="eager" />
+                </div>
+              `
+              )
+              .join("")}
+          </div>
+        </div>
+      `;
+    })
     .join("");
 
   const hero = document.getElementById("home");
@@ -456,7 +473,7 @@ function initHeroGrid() {
     const rect = hero.getBoundingClientRect();
     const x = (e.clientX - rect.left) / rect.width - 0.5;
     const y = (e.clientY - rect.top) / rect.height - 0.5;
-    grid.style.transform = `rotateX(${22 - y * 6}deg) rotateZ(${-6 + x * 4}deg) scale(1.12)`;
+    grid.style.transform = `rotateX(${22 - y * 6}deg) rotateZ(${-6 + x * 4}deg) scale(1.16)`;
   });
 }
 
@@ -1038,6 +1055,59 @@ function initAnimations() {
   }
 }
 
+// Interactive 3D Tilt Following Mouse for Cards & Buttons
+function initInteractive3D() {
+  if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+
+  const cardSelector = ".project-card, .arch-cell, .connect-card, .social-row";
+  const btnSelector = ".btn, .filter-btn, .lang-toggle, .sound-toggle, .footer-icon-btn";
+  const allSelector = `${cardSelector}, ${btnSelector}`;
+
+  let activeEl = null;
+
+  document.addEventListener("mousemove", (e) => {
+    const el = e.target.closest(allSelector);
+
+    if (activeEl && activeEl !== el) {
+      activeEl.classList.remove("tilt-active");
+      activeEl.classList.add("tilt-reset");
+      activeEl.style.transform = "";
+      activeEl = null;
+    }
+
+    if (!el) return;
+    activeEl = el;
+    el.classList.remove("tilt-reset");
+    el.classList.add("tilt-active");
+
+    const rect = el.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width - 0.5;
+    const py = (e.clientY - rect.top) / rect.height - 0.5;
+
+    const isCard = el.matches(cardSelector);
+    if (isCard) {
+      const rx = (-py * 9).toFixed(2);
+      const ry = (px * 10).toFixed(2);
+      el.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-4px) scale(1.015)`;
+    } else {
+      const rx = (-py * 14).toFixed(2);
+      const ry = (px * 16).toFixed(2);
+      const tx = (px * 4).toFixed(2);
+      const ty = (py * 4).toFixed(2);
+      el.style.transform = `perspective(500px) rotateX(${rx}deg) rotateY(${ry}deg) translate3d(${tx}px, ${ty}px, 0) scale(1.04)`;
+    }
+  });
+
+  document.addEventListener("mouseleave", () => {
+    if (activeEl) {
+      activeEl.classList.remove("tilt-active");
+      activeEl.classList.add("tilt-reset");
+      activeEl.style.transform = "";
+      activeEl = null;
+    }
+  });
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   initPreloader();
   initMobileNav();
@@ -1048,5 +1118,6 @@ document.addEventListener("DOMContentLoaded", () => {
   initFilterBar();
   initLightbox();
   initSoundFX();
+  initInteractive3D();
   initAnimations();
 });
