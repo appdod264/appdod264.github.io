@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=34" />
+  <link rel="stylesheet" href="style.css?v=46" />
 </head>
 <body>
   <!-- Reusable SVG Definitions -->
@@ -80,8 +80,8 @@
       <nav class="nav-links" aria-label="Main navigation">
         <a href="#home" data-i18n="navHome">Home</a>
         <a href="#about" data-i18n="navAbout">About Me</a>
-        <a href="#games"><span data-i18n="navGames">Games</span> <span class="nav-badge mono">4</span></a>
         <a href="#projects"><span data-i18n="navProjects">Projects</span> <span class="nav-badge mono">16</span></a>
+        <a href="#games"><span data-i18n="navGames">Games</span> <span class="nav-badge mono">4</span></a>
         <a href="#socmed" data-i18n="navSocmed">Sosial Media</a>
       </nav>
 
@@ -115,8 +115,8 @@
     <div class="mobile-drawer" id="mobileDrawer">
       <a href="#home" data-i18n="navHome">Home</a>
       <a href="#about" data-i18n="navAbout">About Me</a>
-      <a href="#games" data-i18n="navGamesMobile">Games (4)</a>
       <a href="#projects" data-i18n="navProjectsMobile">Projects (16)</a>
+      <a href="#games" data-i18n="navGamesMobile">Games (4)</a>
       <a href="#socmed" data-i18n="navSocmed">Sosial Media</a>
       <a href="#contact" class="btn btn-primary" data-i18n="navOrder">Order Now</a>
     </div>
@@ -246,105 +246,12 @@
           </article>
         </div>
       </div>
-      <div class="torn-edge torn-games" aria-hidden="true">
-        <svg viewBox="0 0 1440 48" preserveAspectRatio="none"><use href="#torn-paper-svg"/></svg>
-      </div>
-    </section>
-
-    <!-- Game Development Section (Simple 2-Card Slider with Game Logos) -->
-    <section class="games-section" id="games">
-      <div class="container">
-        <div class="games-header">
-          <div>
-            <span class="mono section-tag" data-i18n="gamesTag">// 02 — GAME DEVELOPMENT</span>
-            <h2 class="section-title" data-i18n="gamesTitle">Game Roblox yang Saya Kembangkan</h2>
-          </div>
-          <div class="games-nav-pill" aria-label="Games slider controls">
-            <button class="games-nav-btn" id="gamesPrev" type="button" aria-label="Previous games">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-            </button>
-            <div class="games-dots" id="gamesDots" aria-hidden="true">
-              <span class="games-dot active"></span>
-              <span class="games-dot"></span>
-            </div>
-            <button class="games-nav-btn" id="gamesNext" type="button" aria-label="Next games">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
-            </button>
-          </div>
-        </div>
-
-        <div class="games-track" id="gamesTrack">
-          <!-- 1. ANMU [HORROR] -->
-          <article class="game-card">
-            <div class="game-ambient-bg" style="background-image: url('GameDevelopment/ANMU.webp');" aria-hidden="true"></div>
-            <span class="game-index mono" aria-hidden="true">01</span>
-            <img class="game-logo-img" src="GameDevelopment/ANMU.webp" alt="ANMU [HORROR]" loading="lazy" />
-            <div class="game-simple-info">
-              <span class="game-studio mono">Jothem Studio</span>
-              <h3>ANMU [HORROR]</h3>
-              <a href="https://www.roblox.com/share?code=d73dcc45ea0e114fbf7f9f4cfe9eb591&type=ExperienceDetails&stamp=1796449021905" target="_blank" rel="noopener noreferrer" class="game-launch-link">
-                <span class="game-play-circle">&#9654;</span>
-                <span data-i18n="playOnRoblox">Mainkan di Roblox</span>
-                <span class="game-arrow">&#8599;</span>
-              </a>
-            </div>
-          </article>
-
-          <!-- 2. Mount Aksara -->
-          <article class="game-card">
-            <div class="game-ambient-bg" style="background-image: url('GameDevelopment/aksara.webp');" aria-hidden="true"></div>
-            <span class="game-index mono" aria-hidden="true">02</span>
-            <img class="game-logo-img" src="GameDevelopment/aksara.webp" alt="Mount Aksara" loading="lazy" />
-            <div class="game-simple-info">
-              <span class="game-studio mono">Appdod Plus+</span>
-              <h3>Mount Aksara</h3>
-              <a href="https://www.roblox.com/share?code=6e0d5b60fa7e764ebfa788c06240d47b&type=ExperienceDetails&stamp=1796449035491" target="_blank" rel="noopener noreferrer" class="game-launch-link">
-                <span class="game-play-circle">&#9654;</span>
-                <span data-i18n="playOnRoblox">Mainkan di Roblox</span>
-                <span class="game-arrow">&#8599;</span>
-              </a>
-            </div>
-          </article>
-
-          <!-- 3. [UPD] BENTENGAN -->
-          <article class="game-card">
-            <div class="game-ambient-bg" style="background-image: url('GameDevelopment/bentengan.webp');" aria-hidden="true"></div>
-            <span class="game-index mono" aria-hidden="true">03</span>
-            <img class="game-logo-img" src="GameDevelopment/bentengan.webp" alt="BENTENGAN" loading="lazy" />
-            <div class="game-simple-info">
-              <span class="game-studio mono">Jothem Studio</span>
-              <h3>[UPD] BENTENGAN</h3>
-              <a href="https://www.roblox.com/share?code=98a4e37738a78b4f80fa3e8c199bab3c&type=ExperienceDetails&stamp=1796449066483" target="_blank" rel="noopener noreferrer" class="game-launch-link">
-                <span class="game-play-circle">&#9654;</span>
-                <span data-i18n="playOnRoblox">Mainkan di Roblox</span>
-                <span class="game-arrow">&#8599;</span>
-              </a>
-            </div>
-          </article>
-
-          <!-- 4. [UPD] Perang Bantal -->
-          <article class="game-card">
-            <div class="game-ambient-bg" style="background-image: url('GameDevelopment/perang%20bantal.webp');" aria-hidden="true"></div>
-            <span class="game-index mono" aria-hidden="true">04</span>
-            <img class="game-logo-img" src="GameDevelopment/perang%20bantal.webp" alt="Perang Bantal" loading="lazy" />
-            <div class="game-simple-info">
-              <span class="game-studio mono">Pandawa Universe &#10003;</span>
-              <h3>[UPD] Perang Bantal</h3>
-              <a href="https://www.roblox.com/share?code=21d157e71aa9344d9e6ca2619a31e7b2&type=ExperienceDetails&stamp=1796449081960" target="_blank" rel="noopener noreferrer" class="game-launch-link">
-                <span class="game-play-circle">&#9654;</span>
-                <span data-i18n="playOnRoblox">Mainkan di Roblox</span>
-                <span class="game-arrow">&#8599;</span>
-              </a>
-            </div>
-          </article>
-        </div>
-      </div>
       <div class="torn-edge torn-projects" aria-hidden="true">
         <svg viewBox="0 0 1440 48" preserveAspectRatio="none"><use href="#torn-paper-svg"/></svg>
       </div>
     </section>
 
-    <!-- All 15 Projects Library (Warm Stone with Moving Diagonal Web & Floating Studio Icons) -->
+    <!-- All 16 Projects Library (Warm Stone with Moving Diagonal Web & Floating Studio Icons) -->
     <section class="projects-section" id="projects">
       <canvas class="projects-mesh-canvas" id="projectsMeshBg" aria-hidden="true"></canvas>
 
@@ -372,8 +279,128 @@
           </div>
         </div>
 
-        <div class="projects-grid" id="projectsGrid"></div>
-        <p class="mobile-swipe-hint" data-i18n="swipeHint">&#8592; Geser ke samping untuk melihat karya lainnya &#8594;</p>
+        <div class="fan-stage" id="projectsGrid" aria-live="polite"></div>
+
+        <div class="projects-nav-wrap" id="projectsNavWrap">
+          <div class="projects-nav-pill" aria-label="Projects carousel controls">
+            <button class="projects-nav-btn" id="projectsPrev" type="button" aria-label="Previous project">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <div class="projects-dots" id="projectsDots" aria-hidden="true"></div>
+            <span class="projects-page-label" id="projectsPageLabel">01 / 16</span>
+            <button class="projects-nav-btn" id="projectsNext" type="button" aria-label="Next project">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="torn-edge torn-games" aria-hidden="true">
+        <svg viewBox="0 0 1440 48" preserveAspectRatio="none"><use href="#torn-paper-svg"/></svg>
+      </div>
+    </section>
+
+    <!-- Game Development Section (Vertical Showcase Stack) -->
+    <section class="games-section" id="games">
+      <div class="container games-container">
+        <div class="games-header">
+          <div>
+            <span class="mono section-tag" data-i18n="gamesTag">// 03 — GAME DEVELOPMENT</span>
+            <h2 class="section-title" data-i18n="gamesTitle">Game Roblox yang Saya Kembangkan</h2>
+          </div>
+        </div>
+
+        <div class="games-stage-row">
+          <div class="games-track games-stack-stage" id="gamesTrack">
+          <!-- 1. ANMU [HORROR] -->
+          <article class="game-card" data-gidx="0">
+            <div class="game-ambient-bg" style="background-image: url('GameDevelopment/ANMU.webp');" aria-hidden="true"></div>
+            <span class="game-index mono" aria-hidden="true">01</span>
+            <img class="game-logo-img" src="GameDevelopment/ANMU.webp" alt="ANMU [HORROR]" loading="lazy" />
+            <div class="game-simple-info">
+              <div class="game-meta-row">
+                <span class="game-studio mono">Jothem Studio</span>
+                <span class="game-visits mono">2.5M+ Visits</span>
+              </div>
+              <h3>ANMU [HORROR]</h3>
+              <a href="https://www.roblox.com/share?code=d73dcc45ea0e114fbf7f9f4cfe9eb591&type=ExperienceDetails&stamp=1796449021905" target="_blank" rel="noopener noreferrer" class="game-launch-link">
+                <span class="game-play-circle">&#9654;</span>
+                <span data-i18n="playOnRoblox">Mainkan di Roblox</span>
+                <span class="game-arrow">&#8599;</span>
+              </a>
+            </div>
+          </article>
+
+          <!-- 2. Mount Aksara -->
+          <article class="game-card" data-gidx="1">
+            <div class="game-ambient-bg" style="background-image: url('GameDevelopment/aksara.webp');" aria-hidden="true"></div>
+            <span class="game-index mono" aria-hidden="true">02</span>
+            <img class="game-logo-img" src="GameDevelopment/aksara.webp" alt="Mount Aksara" loading="lazy" />
+            <div class="game-simple-info">
+              <div class="game-meta-row">
+                <span class="game-studio mono">Appdod Plus+</span>
+                <span class="game-visits mono">193.4K+ Visits</span>
+              </div>
+              <h3>Mount Aksara</h3>
+              <a href="https://www.roblox.com/share?code=6e0d5b60fa7e764ebfa788c06240d47b&type=ExperienceDetails&stamp=1796449035491" target="_blank" rel="noopener noreferrer" class="game-launch-link">
+                <span class="game-play-circle">&#9654;</span>
+                <span data-i18n="playOnRoblox">Mainkan di Roblox</span>
+                <span class="game-arrow">&#8599;</span>
+              </a>
+            </div>
+          </article>
+
+          <!-- 3. [UPD] Perang Bantal (51.2K+ Visits) -->
+          <article class="game-card" data-gidx="2" data-studio-logo="pandawa">
+            <div class="game-ambient-bg" style="background-image: url('GameDevelopment/perang%20bantal.webp');" aria-hidden="true"></div>
+            <span class="game-index mono" aria-hidden="true">03</span>
+            <img class="game-logo-img" src="GameDevelopment/perang%20bantal.webp" alt="Perang Bantal" loading="lazy" />
+            <div class="game-simple-info">
+              <div class="game-meta-row">
+                <span class="game-studio mono">Pandawa Universe &#10003;</span>
+                <span class="game-visits mono">51.2K+ Visits</span>
+              </div>
+              <h3>[UPD] Perang Bantal</h3>
+              <a href="https://www.roblox.com/share?code=21d157e71aa9344d9e6ca2619a31e7b2&type=ExperienceDetails&stamp=1796449081960" target="_blank" rel="noopener noreferrer" class="game-launch-link">
+                <span class="game-play-circle">&#9654;</span>
+                <span data-i18n="playOnRoblox">Mainkan di Roblox</span>
+                <span class="game-arrow">&#8599;</span>
+              </a>
+            </div>
+          </article>
+
+          <!-- 4. [UPD] BENTENGAN (22.8K+ Visits) -->
+          <article class="game-card" data-gidx="3" data-studio-logo="jothem">
+            <div class="game-ambient-bg" style="background-image: url('GameDevelopment/bentengan.webp');" aria-hidden="true"></div>
+            <span class="game-index mono" aria-hidden="true">04</span>
+            <img class="game-logo-img" src="GameDevelopment/bentengan.webp" alt="BENTENGAN" loading="lazy" />
+            <div class="game-simple-info">
+              <div class="game-meta-row">
+                <span class="game-studio mono">Jothem Studio</span>
+                <span class="game-visits mono">22.8K+ Visits</span>
+              </div>
+              <h3>[UPD] BENTENGAN</h3>
+              <a href="https://www.roblox.com/share?code=98a4e37738a78b4f80fa3e8c199bab3c&type=ExperienceDetails&stamp=1796449066483" target="_blank" rel="noopener noreferrer" class="game-launch-link">
+                <span class="game-play-circle">&#9654;</span>
+                <span data-i18n="playOnRoblox">Mainkan di Roblox</span>
+                <span class="game-arrow">&#8599;</span>
+              </a>
+            </div>
+          </article>
+          </div>
+
+          <div class="games-nav-pill games-nav-vertical" aria-label="Games stack controls">
+            <button class="games-nav-btn" id="gamesPrev" type="button" aria-label="Previous game">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>
+            </button>
+            <div class="games-dots" id="gamesDots" aria-hidden="true">
+              <span class="games-dot active"></span>
+              <span class="games-dot"></span>
+            </div>
+            <button class="games-nav-btn" id="gamesNext" type="button" aria-label="Next game">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+          </div>
+        </div>
       </div>
       <div class="torn-edge torn-connect" aria-hidden="true">
         <svg viewBox="0 0 1440 48" preserveAspectRatio="none"><use href="#torn-paper-svg"/></svg>
@@ -384,7 +411,7 @@
     <section class="connect-section" id="contact">
       <div class="container">
         <div class="connect-head">
-          <span class="mono section-tag" data-i18n="connectTag">// 03 — COLLABORATE &amp; ORDER</span>
+          <span class="mono section-tag" data-i18n="connectTag">// 04 — COLLABORATE &amp; ORDER</span>
           <h2 class="section-title" data-i18n="connectTitle">Mulai Proyek atau Terhubung</h2>
           <p class="connect-sub" data-i18n="connectSub">
             Ingin memiliki map yang unik, detail, dan sesuai dengan konsep Anda? Mari berdiskusi dan wujudkan proyek impian Anda bersama saya.
@@ -548,6 +575,6 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-  <script src="script.js?v=35"></script>
+  <script src="script.js?v=43"></script>
 </body>
 </html>

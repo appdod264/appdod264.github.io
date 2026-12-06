@@ -301,7 +301,7 @@ const I18N = {
       <p>Saya telah dipercaya berkontribusi dalam berbagai proyek besar, termasuk di <strong>Indo Hangout</strong>, serta menyelesaikan berbagai map build mulai dari studio modern, area event brand, kafe, hingga lingkungan alam yang imersif dan optimal.</p>
       <p>Saya terus berkomitmen meningkatkan kualitas visual, pencahayaan, dan tata ruang agar setiap map yang saya bangun menghadirkan pengalaman terbaik bagi para pemain.</p>
     `,
-    gamesTag: "// 02 — GAME DEVELOPMENT",
+    gamesTag: "// 03 — GAME DEVELOPMENT",
     gamesTitle: "Game Roblox yang Saya Kembangkan",
     gamesSub: "Koleksi pengalaman game Roblox yang turut saya bangun. Klik tombol Play untuk langsung menuju halaman resmi di Roblox.",
     gameAnmuDesc: "Pengalaman horor atmosferik dengan ketegangan psikologis dan desain lingkungan lorong gelap yang mencekam.",
@@ -309,7 +309,7 @@ const I18N = {
     gameBentenganDesc: "Permainan tradisional bentengan versi Roblox yang seru dengan arena kompetitif dan mekanik tim cepat.",
     gameBantalDesc: "Pertarungan bantal seru di arena yang penuh aksi, ringan dimainkan bersama teman dan komunitas.",
     playOnRoblox: "Mainkan di Roblox",
-    projectsTag: "// 03 — COMPLETE ARCHIVE",
+    projectsTag: "// 02 — COMPLETE ARCHIVE",
     projectsTitle: "Semua Karya &amp; Map Build",
     filterAllText: "Semua",
     connectTag: "// 04 — COLLABORATE &amp; ORDER",
@@ -353,7 +353,7 @@ const I18N = {
       <p>I have been trusted to contribute to major community projects, including <strong>Indo Hangout</strong>, delivering diverse builds ranging from modern photo studios and branded event spaces to cozy cafes and immersive natural landscapes.</p>
       <p>I remain committed to refining visual quality, lighting, and spatial flow so every map I craft delivers a memorable experience for players.</p>
     `,
-    gamesTag: "// 02 — GAME DEVELOPMENT",
+    gamesTag: "// 03 — GAME DEVELOPMENT",
     gamesTitle: "Roblox Games I Developed",
     gamesSub: "A collection of Roblox experiences I helped develop. Click Play to jump straight to the official Roblox page.",
     gameAnmuDesc: "Atmospheric horror experience featuring psychological tension and eerie dark corridor level design.",
@@ -361,7 +361,7 @@ const I18N = {
     gameBentenganDesc: "Classic Indonesian traditional Bentengan game on Roblox with competitive arenas and fast-paced team mechanics.",
     gameBantalDesc: "Action-packed pillow fight arena built for fun, casual matches with friends and the community.",
     playOnRoblox: "Play on Roblox",
-    projectsTag: "// 03 — COMPLETE ARCHIVE",
+    projectsTag: "// 02 — COMPLETE ARCHIVE",
     projectsTitle: "All Works &amp; Map Builds",
     filterAllText: "All",
     connectTag: "// 04 — COLLABORATE &amp; ORDER",
@@ -599,25 +599,32 @@ function initProjectsMesh() {
   draw();
 }
 
-// Projects Grid & Filtering
+// Projects Curved 3D Fanned Carousel & Filtering
 let currentFilter = "all";
+let fanIndex = 0;
+let fanAutoTimer = null;
+let fanFiltered = PROJECTS;
+
+function getFilteredProjects() {
+  return currentFilter === "all"
+    ? PROJECTS
+    : PROJECTS.filter((p) => p.category === currentFilter);
+}
 
 function renderProjectsGrid() {
-  const grid = document.getElementById("projectsGrid");
-  if (!grid) return;
+  const stage = document.getElementById("projectsGrid");
+  if (!stage) return;
 
-  const filtered =
-    currentFilter === "all"
-      ? PROJECTS
-      : PROJECTS.filter((p) => p.category === currentFilter);
+  fanFiltered = getFilteredProjects();
+  if (fanIndex >= fanFiltered.length) fanIndex = 0;
 
   const photoLabel = I18N[currentLang].photoSuffix;
 
-  grid.innerHTML = filtered
-    .map((p) => {
+  stage.innerHTML = fanFiltered
+    .map((p, idx) => {
       const desc = currentLang === "en" && p.descriptionEn ? p.descriptionEn : p.description;
       return `
-      <article class="project-card" data-id="${p.id}" tabindex="0">
+      <article class="fan-card" data-id="${p.id}" data-idx="${idx}" tabindex="0">
         <div class="project-thumb">
           <img src="${safeSrc(p.images[0])}" alt="${p.title}" loading="lazy" />
           <span class="project-count-pill mono">${p.images.length} ${photoLabel}</span>
@@ -635,60 +642,104 @@ function renderProjectsGrid() {
     })
     .join("");
 
-  grid.querySelectorAll(".project-card").forEach((card) => {
-    const openHandler = () => {
-      const found = PROJECTS.find((p) => p.id === card.dataset.id);
-      if (found) openLightbox(found, 0);
-    };
-    card.addEventListener("click", openHandler);
+  stage.querySelectorAll(".fan-card").forEach((card) => {
+    const idx = Number(card.dataset.idx);
+    card.addEventListener("click", () => {
+      if (idx === fanIndex) {
+        const found = fanFiltered[idx];
+        if (found) openLightbox(found, 0);
+      } else {
+        fanIndex = idx;
+        positionFanCards();
+        restartFanAuto();
+      }
+    });
     card.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
-        openHandler();
+        card.click();
       }
     });
   });
 
-  animateProjectCards();
+  positionFanCards();
+  restartFanAuto();
+}
+
+function positionFanCards() {
+  const stage = document.getElementById("projectsGrid");
+  if (!stage) return;
+
+  const cards = stage.querySelectorAll(".fan-card");
+  const total = cards.length;
+  if (!total) return;
+
+  const isMobile = window.innerWidth <= 768;
+  const stepX = isMobile ? Math.min(window.innerWidth * 0.68, 250) : 330;
+
+  cards.forEach((card, i) => {
+    let offset = i - fanIndex;
+    // Wrap circularly for smooth infinite left/right loop
+    if (offset > total / 2) offset -= total;
+    if (offset < -total / 2) offset += total;
+
+    const abs = Math.abs(offset);
+    card.classList.toggle("is-center", offset === 0);
+
+    if (abs > 3) {
+      card.style.opacity = "0";
+      card.style.pointerEvents = "none";
+      card.style.zIndex = "0";
+      card.style.transform = `translate3d(${offset * stepX}px, 80px, -220px) scale(0.65)`;
+      return;
+    }
+
+    const tx = offset * stepX;
+    const ty = abs * abs * 13;
+    const tz = -abs * 75;
+    const rz = offset * 4.2;
+    const sc = Math.max(0.7, 1 - abs * 0.11);
+    const op = offset === 0 ? 1 : Math.max(0.35, 1 - abs * 0.22);
+
+    card.style.opacity = String(op);
+    card.style.pointerEvents = "auto";
+    card.style.zIndex = String(20 - abs);
+    card.style.transform = `translate3d(${tx}px, ${ty}px, ${tz}px) rotateZ(${rz}deg) scale(${sc})`;
+  });
+
+  // Update pagination label & dots
+  const pageLabel = document.getElementById("projectsPageLabel");
+  const dotsEl = document.getElementById("projectsDots");
+  if (pageLabel) {
+    pageLabel.textContent = `${String(fanIndex + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`;
+  }
+  if (dotsEl) {
+    const dotCount = Math.min(total, 6);
+    const activeDot = Math.floor((fanIndex / Math.max(1, total)) * dotCount);
+    dotsEl.innerHTML = Array.from({ length: dotCount }, (_, d) =>
+      `<span class="projects-dot ${d === activeDot ? "active" : ""}"></span>`
+    ).join("");
+  }
+}
+
+function stepFan(delta) {
+  if (!fanFiltered.length) return;
+  fanIndex = (fanIndex + delta + fanFiltered.length) % fanFiltered.length;
+  positionFanCards();
+}
+
+function restartFanAuto() {
+  if (fanAutoTimer) clearInterval(fanAutoTimer);
+  if (fanFiltered.length <= 1) return;
+  fanAutoTimer = setInterval(() => {
+    const modal = document.getElementById("lightbox");
+    if (modal && modal.classList.contains("open")) return;
+    stepFan(1);
+  }, 3600);
 }
 
 function animateProjectCards() {
-  if (typeof gsap === "undefined") return;
-  const cards = gsap.utils.toArray(".project-card");
-  if (!cards.length) return;
-
-  if (window.innerWidth <= 768) {
-    gsap.set(cards, { y: 0, scale: 1, opacity: 1 });
-    return;
-  }
-
-  if (typeof ScrollTrigger !== "undefined") {
-    ScrollTrigger.batch(cards, {
-      start: "top 90%",
-      once: true,
-      onEnter: (batch) => {
-        gsap.fromTo(
-          batch,
-          { y: 42, scale: 0.96, opacity: 0 },
-          {
-            y: 0,
-            scale: 1,
-            opacity: 1,
-            duration: 0.72,
-            stagger: 0.08,
-            ease: "power3.out",
-            overwrite: true
-          }
-        );
-      }
-    });
-  } else {
-    gsap.fromTo(
-      cards,
-      { y: 36, opacity: 0 },
-      { y: 0, opacity: 1, duration: 0.65, stagger: 0.06, ease: "power3.out" }
-    );
-  }
+  // Handled smoothly by 3D fan transitions
 }
 
 function moveFilterIndicator() {
@@ -710,13 +761,60 @@ function initFilterBar() {
       buttons.forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
       currentFilter = btn.dataset.filter;
+      fanIndex = 0;
       moveFilterIndicator();
       renderProjectsGrid();
     });
   });
 
+  const prevBtn = document.getElementById("projectsPrev");
+  const nextBtn = document.getElementById("projectsNext");
+  if (prevBtn) {
+    prevBtn.addEventListener("click", () => {
+      stepFan(-1);
+      restartFanAuto();
+    });
+  }
+  if (nextBtn) {
+    nextBtn.addEventListener("click", () => {
+      stepFan(1);
+      restartFanAuto();
+    });
+  }
+
+  const stage = document.getElementById("projectsGrid");
+  if (stage) {
+    stage.addEventListener("mouseenter", () => {
+      if (fanAutoTimer) clearInterval(fanAutoTimer);
+    });
+    stage.addEventListener("mouseleave", restartFanAuto);
+
+    let touchX = 0;
+    stage.addEventListener(
+      "touchstart",
+      (e) => {
+        touchX = e.changedTouches[0].clientX;
+      },
+      { passive: true }
+    );
+    stage.addEventListener(
+      "touchend",
+      (e) => {
+        const diff = e.changedTouches[0].clientX - touchX;
+        if (Math.abs(diff) > 36) {
+          stepFan(diff < 0 ? 1 : -1);
+          restartFanAuto();
+        }
+      },
+      { passive: true }
+    );
+  }
+
   requestAnimationFrame(moveFilterIndicator);
-  window.addEventListener("resize", moveFilterIndicator);
+  window.addEventListener("resize", () => {
+    moveFilterIndicator();
+    positionFanCards();
+  });
 }
 
 // Smooth Slide Lightbox Modal
@@ -995,7 +1093,7 @@ function initSoundFX() {
   let lastBubbleTime = 0;
 
   document.addEventListener("pointerover", (e) => {
-    const card = e.target.closest(".project-card");
+    const card = e.target.closest(".fan-card");
     if (card && card !== activeHoverCard) {
       activeHoverCard = card;
       const now = performance.now();
@@ -1071,7 +1169,7 @@ function initAnimations() {
       });
     });
 
-    gsap.from(".games-header, .game-card", {
+    gsap.from(".games-header, .games-stage-row", {
       scrollTrigger: {
         trigger: ".games-section",
         start: "top 84%",
@@ -1127,7 +1225,7 @@ function initAnimations() {
 function initInteractive3D() {
   if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
 
-  const cardSelector = ".project-card, .arch-cell, .connect-card, .game-card";
+  const cardSelector = ".arch-cell, .connect-card";
   const btnSelector = ".btn, .filter-btn, .lang-toggle, .sound-toggle, .footer-icon-btn";
   const allSelector = `${cardSelector}, ${btnSelector}`;
   let activeEl = null;
@@ -1178,35 +1276,68 @@ function initInteractive3D() {
   });
 }
 
-// Games Horizontal Slider Controls
+// Games Vertical Showcase Stack Controls
 function initGamesSlider() {
-  const track = document.getElementById("gamesTrack");
+  const stage = document.getElementById("gamesTrack");
   const prevBtn = document.getElementById("gamesPrev");
   const nextBtn = document.getElementById("gamesNext");
-  const dots = document.querySelectorAll("#gamesDots .games-dot");
-  if (!track || !prevBtn || !nextBtn) return;
+  const dotsEl = document.getElementById("gamesDots");
+  if (!stage || !prevBtn || !nextBtn) return;
 
-  const getStep = () => {
-    const card = track.querySelector(".game-card");
-    return card ? (card.offsetWidth + 20) * (window.innerWidth > 980 ? 2 : 1) : 500;
-  };
+  const cards = Array.from(stage.querySelectorAll(".game-card"));
+  const total = cards.length;
+  let activeGameIdx = 0;
 
-  const updateDots = () => {
-    if (!dots.length) return;
-    const maxScroll = track.scrollWidth - track.clientWidth;
-    const activeIdx = maxScroll > 0 && track.scrollLeft > maxScroll * 0.45 ? 1 : 0;
-    dots.forEach((d, i) => d.classList.toggle("active", i === activeIdx));
-  };
+  if (dotsEl) {
+    dotsEl.innerHTML = cards
+      .map((_, i) => `<span class="games-dot ${i === 0 ? "active" : ""}"></span>`)
+      .join("");
+  }
+
+  function layoutStack() {
+    const dots = dotsEl ? dotsEl.querySelectorAll(".games-dot") : [];
+    cards.forEach((card, i) => {
+      let offset = i - activeGameIdx;
+      if (offset > total / 2) offset -= total;
+      if (offset < -total / 2) offset += total;
+
+      const abs = Math.abs(offset);
+      card.classList.toggle("is-front", offset === 0);
+
+      const ty = offset * 44;
+      const tz = -abs * 65;
+      const sc = Math.max(0.76, 1 - abs * 0.08);
+      const op = offset === 0 ? 1 : Math.max(0.35, 1 - abs * 0.28);
+
+      card.style.zIndex = String(15 - abs);
+      card.style.opacity = String(op);
+      card.style.transform = `translate3d(0, ${ty}px, ${tz}px) scale(${sc})`;
+    });
+
+    dots.forEach((d, i) => d.classList.toggle("active", i === activeGameIdx));
+  }
+
+  cards.forEach((card, i) => {
+    card.addEventListener("click", (e) => {
+      if (i !== activeGameIdx) {
+        e.preventDefault();
+        activeGameIdx = i;
+        layoutStack();
+      }
+    });
+  });
 
   prevBtn.addEventListener("click", () => {
-    track.scrollBy({ left: -getStep(), behavior: "smooth" });
+    activeGameIdx = (activeGameIdx - 1 + total) % total;
+    layoutStack();
   });
 
   nextBtn.addEventListener("click", () => {
-    track.scrollBy({ left: getStep(), behavior: "smooth" });
+    activeGameIdx = (activeGameIdx + 1) % total;
+    layoutStack();
   });
 
-  track.addEventListener("scroll", updateDots, { passive: true });
+  layoutStack();
 }
 
 document.addEventListener("DOMContentLoaded", () => {
