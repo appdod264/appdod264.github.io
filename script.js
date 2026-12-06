@@ -624,7 +624,7 @@ function renderProjectsGrid() {
     .map((p, idx) => {
       const desc = currentLang === "en" && p.descriptionEn ? p.descriptionEn : p.description;
       return `
-      <article class="fan-card" data-id="${p.id}" data-idx="${idx}" tabindex="0">
+      <article class="fan-card" style="--fan-i: ${idx};" data-id="${p.id}" data-idx="${idx}" tabindex="0">
         <div class="project-thumb">
           <img src="${safeSrc(p.images[0])}" alt="${p.title}" loading="lazy" />
           <span class="project-count-pill mono">${p.images.length} ${photoLabel}</span>
@@ -1225,24 +1225,35 @@ function initAnimations() {
 function initInteractive3D() {
   if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
 
-  const cardSelector = ".arch-cell, .connect-card";
+  const cardSelector = ".arch-cell, .connect-card, .fan-card.is-center, .game-card.is-front";
   const btnSelector = ".btn, .filter-btn, .lang-toggle, .sound-toggle, .footer-icon-btn";
   const allSelector = `${cardSelector}, ${btnSelector}`;
   let activeEl = null;
 
+  function resetTilt(target) {
+    if (!target) return;
+    target.classList.remove("tilt-active");
+    target.classList.add("tilt-reset");
+    if (target.classList.contains("fan-card")) {
+      positionFanCards();
+    } else if (target.classList.contains("game-card")) {
+      if (typeof window.refreshGamesStack === "function") window.refreshGamesStack();
+    } else {
+      target.style.transform = "";
+    }
+  }
+
   document.addEventListener("mousemove", (e) => {
     let el = e.target.closest(allSelector);
 
-    // If hovering a button inside .connect-card or .game-card, tilt the outer card instead
+    // If hovering a button inside .connect-card or .game-card.is-front, tilt the outer card instead
     if (el && !el.matches(cardSelector)) {
-      const parentCard = el.closest(".connect-card, .game-card");
+      const parentCard = el.closest(".connect-card, .game-card.is-front");
       if (parentCard) el = parentCard;
     }
 
     if (activeEl && activeEl !== el) {
-      activeEl.classList.remove("tilt-active");
-      activeEl.classList.add("tilt-reset");
-      activeEl.style.transform = "";
+      resetTilt(activeEl);
       activeEl = null;
     }
 
@@ -1255,7 +1266,11 @@ function initInteractive3D() {
     const px = (e.clientX - rect.left) / rect.width - 0.5;
     const py = (e.clientY - rect.top) / rect.height - 0.5;
 
-    if (el.matches(cardSelector)) {
+    if (el.classList.contains("fan-card") || el.classList.contains("game-card")) {
+      const rx = (-py * 10).toFixed(2);
+      const ry = (px * 12).toFixed(2);
+      el.style.transform = `perspective(1000px) rotateX(${rx}deg) rotateY(${ry}deg) scale(1.03)`;
+    } else if (el.matches(cardSelector)) {
       const rx = (-py * 8).toFixed(2);
       const ry = (px * 9).toFixed(2);
       el.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) scale(1.015)`;
@@ -1268,9 +1283,7 @@ function initInteractive3D() {
 
   document.addEventListener("mouseleave", () => {
     if (activeEl) {
-      activeEl.classList.remove("tilt-active");
-      activeEl.classList.add("tilt-reset");
-      activeEl.style.transform = "";
+      resetTilt(activeEl);
       activeEl = null;
     }
   });
@@ -1287,6 +1300,8 @@ function initGamesSlider() {
   const cards = Array.from(stage.querySelectorAll(".game-card"));
   const total = cards.length;
   let activeGameIdx = 0;
+
+  cards.forEach((c, i) => c.style.setProperty("--game-i", String(i)));
 
   if (dotsEl) {
     dotsEl.innerHTML = cards
@@ -1316,6 +1331,8 @@ function initGamesSlider() {
 
     dots.forEach((d, i) => d.classList.toggle("active", i === activeGameIdx));
   }
+
+  window.refreshGamesStack = layoutStack;
 
   cards.forEach((card, i) => {
     card.addEventListener("click", (e) => {

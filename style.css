@@ -870,10 +870,22 @@ a {
 
 .game-card:not(.is-front) {
   filter: brightness(0.62) saturate(0.8);
+  animation: gameBob 4.4s ease-in-out infinite;
+  animation-delay: calc(var(--game-i, 0) * -1.1s);
+}
+
+@keyframes gameBob {
+  0%, 100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -10px;
+  }
 }
 
 .game-card.is-front {
   box-shadow: 0 32px 80px rgba(0, 0, 0, 0.72);
+  transform-style: preserve-3d;
 }
 
 .game-ambient-bg {
@@ -984,12 +996,14 @@ a {
   font-size: 0.84rem;
   font-weight: 600;
   color: var(--text-light);
+  white-space: nowrap;
   transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, transform 0.25s ease;
 }
 
 .game-play-circle {
   width: 28px;
   height: 28px;
+  flex-shrink: 0;
   border-radius: 50%;
   display: inline-flex;
   align-items: center;
@@ -1220,6 +1234,17 @@ a {
 
 .fan-card:not(.is-center) {
   filter: brightness(0.76) saturate(0.85);
+  animation: fanBob 4.2s ease-in-out infinite;
+  animation-delay: calc(var(--fan-i, 0) * -0.85s);
+}
+
+@keyframes fanBob {
+  0%, 100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -14px;
+  }
 }
 
 .fan-card .project-thumb {
@@ -1450,18 +1475,50 @@ a {
   color: var(--text-light-muted);
 }
 
-.support-banner-img {
-  max-height: 124px;
-  width: min(620px, 90vw);
-  object-fit: contain;
-  filter: brightness(0) invert(1);
+.support-banner-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: nowrap;
+  gap: 0;
   opacity: 0.94;
   transition: opacity 0.25s ease, transform 0.25s ease;
 }
 
-.support-banner-img:hover {
+.support-banner-wrap:hover {
   opacity: 1;
   transform: scale(1.02);
+}
+
+.support-banner-img {
+  max-height: 118px;
+  width: auto;
+  max-width: 74vw;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
+}
+
+.support-plc-logo {
+  height: 88px;
+  width: auto;
+  flex-shrink: 0;
+  margin-left: -12px;
+}
+
+@media (max-width: 768px) {
+  .support-banner-wrap {
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+
+  .support-banner-img {
+    max-width: 90vw;
+  }
+
+  .support-plc-logo {
+    margin-left: 0;
+    height: 70px;
+  }
 }
 
 .support-fallback {
@@ -1864,6 +1921,31 @@ a {
   .games-nav-vertical .games-dot.active {
     width: 22px;
     height: 7px;
+  }
+
+  .game-card {
+    padding: 16px;
+    gap: 14px;
+  }
+
+  .game-logo-img {
+    width: 88px;
+    height: 88px;
+  }
+
+  .game-simple-info h3 {
+    font-size: 1.06rem;
+  }
+
+  .game-launch-link {
+    font-size: 0.76rem;
+    gap: 8px;
+    padding: 5px 12px 5px 5px;
+  }
+
+  .game-play-circle {
+    width: 26px;
+    height: 26px;
   }
 
   .connect-card {
