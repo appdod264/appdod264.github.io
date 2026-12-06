@@ -290,10 +290,10 @@ const I18N = {
     gameAksaraDesc: "Petualangan pendakian gunung dengan jalur menanjak, vegetasi alami, dan pemandangan puncak yang luas.",
     gameBentenganDesc: "Permainan tradisional bentengan versi Roblox yang seru dengan arena kompetitif dan mekanik tim cepat.",
     gameBantalDesc: "Pertarungan bantal seru di arena yang penuh aksi, ringan dimainkan bersama teman dan komunitas.",
-    playOnRoblox: "&#9654; Mainkan di Roblox",
+    playOnRoblox: "Mainkan di Roblox",
     projectsTag: "// 03 — COMPLETE ARCHIVE",
     projectsTitle: "Semua Karya &amp; Map Build",
-    filterAll: "Semua (15)",
+    filterAllText: "Semua",
     connectTag: "// 04 — COLLABORATE &amp; ORDER",
     connectTitle: "Mulai Proyek atau Terhubung",
     connectSub: "Ingin memiliki map yang unik, detail, dan sesuai dengan konsep Anda? Mari berdiskusi dan wujudkan proyek impian Anda bersama saya.",
@@ -342,10 +342,10 @@ const I18N = {
     gameAksaraDesc: "Mountain climbing adventure with scenic trails, natural foliage, and expansive summit views.",
     gameBentenganDesc: "Classic Indonesian traditional Bentengan game on Roblox with competitive arenas and fast-paced team mechanics.",
     gameBantalDesc: "Action-packed pillow fight arena built for fun, casual matches with friends and the community.",
-    playOnRoblox: "&#9654; Play on Roblox",
+    playOnRoblox: "Play on Roblox",
     projectsTag: "// 03 — COMPLETE ARCHIVE",
     projectsTitle: "All Works &amp; Map Builds",
-    filterAll: "All (15)",
+    filterAllText: "All",
     connectTag: "// 04 — COLLABORATE &amp; ORDER",
     connectTitle: "Start a Project or Connect",
     connectSub: "Looking for a unique, detailed map tailored to your concept? Let's discuss and bring your vision to life together.",
@@ -400,6 +400,7 @@ function applyLanguage(lang) {
   }
 
   renderProjectsGrid();
+  requestAnimationFrame(moveFilterIndicator);
   if (lbProject) updateLightboxText();
 }
 
@@ -672,6 +673,18 @@ function animateProjectCards() {
   }
 }
 
+function moveFilterIndicator() {
+  const bar = document.getElementById("filterBar");
+  const indicator = document.getElementById("filterIndicator");
+  const active = bar ? bar.querySelector(".filter-btn.active") : null;
+  if (!bar || !indicator || !active) return;
+
+  const barRect = bar.getBoundingClientRect();
+  const btnRect = active.getBoundingClientRect();
+  indicator.style.width = `${btnRect.width}px`;
+  indicator.style.transform = `translateX(${btnRect.left - barRect.left}px)`;
+}
+
 function initFilterBar() {
   const buttons = document.querySelectorAll(".filter-btn");
   buttons.forEach((btn) => {
@@ -679,9 +692,13 @@ function initFilterBar() {
       buttons.forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
       currentFilter = btn.dataset.filter;
+      moveFilterIndicator();
       renderProjectsGrid();
     });
   });
+
+  requestAnimationFrame(moveFilterIndicator);
+  window.addEventListener("resize", moveFilterIndicator);
 }
 
 // Smooth Slide Lightbox Modal
