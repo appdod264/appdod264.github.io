@@ -1878,7 +1878,7 @@ function initLanyardCards() {
 }
 
 // Verified Client Ratings (Allowlist + Access Code + Live Roblox Avatar & Verified Badge)
-const RATING_API_URL = "https://script.google.com/macros/s/AKfycbxfrrJoEkEkRuNfnKIk_XMMd57zJET6lMNQkAmW53VeRky3UBr4qf-Teo8H3DMDhNk/exec";
+const RATING_API_URL = "https://script.google.com/macros/s/AKfycby6r5uk60HOz7CCVW14OCmJjIFDXRK90ZIId0XY1wjdUOJdwOBnwII6sKwbtfv2zU-Q/exec";
 const CLIENT_ACCESS_CODES = ["264"];
 const ADMIN_DELETE_CODE = "264-ADMIN"; // Hanya kamu yang tahu kode ini untuk menghapus rating
 const ALLOWED_ROBLOX_USERNAMES = []; // Kosongkan untuk cek kode akses saja, atau isi ["username1", "username2"] untuk kunci ke username tertentu
