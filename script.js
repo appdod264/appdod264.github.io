@@ -473,17 +473,20 @@ function initMobileNav() {
   });
 }
 
-// Hero 3D Perspective Grid + Infinite Leftward Marquee + Mouse Parallax
-function initHeroGrid() {
-  const grid = document.getElementById("heroGrid");
-  if (!grid) return;
+function setupPerspectiveMarquee(sectionId, gridId, covers) {
+  const grid = document.getElementById(gridId);
+  const section = document.getElementById(sectionId);
+  if (!grid || !section || !covers.length) return;
 
-  const allCovers = PROJECTS.map((p) => p.images[0]);
+  const rowSize = 5;
   const rows = [
-    { items: allCovers.slice(0, 5), speedClass: "" },
-    { items: allCovers.slice(5, 10), speedClass: "slow" },
-    { items: allCovers.slice(10, 15), speedClass: "fast" }
-  ];
+    { items: covers.slice(0, rowSize), speedClass: "" },
+    { items: covers.slice(rowSize, rowSize * 2), speedClass: "slow" },
+    { items: covers.slice(rowSize * 2, rowSize * 3), speedClass: "fast" }
+  ].map((row) => ({
+    ...row,
+    items: row.items.length ? row.items : covers.slice(0, rowSize)
+  }));
 
   grid.innerHTML = rows
     .map((row) => {
@@ -495,7 +498,7 @@ function initHeroGrid() {
               .map(
                 (img, i) => `
                 <div class="hero-grid-tile">
-                  <img src="${safeSrc(img)}" alt="Preview ${i + 1}" loading="eager" />
+                  <img src="${safeSrc(img)}" alt="Preview ${i + 1}" loading="lazy" />
                 </div>
               `
               )
@@ -506,13 +509,18 @@ function initHeroGrid() {
     })
     .join("");
 
-  const hero = document.getElementById("home");
-  hero.addEventListener("mousemove", (e) => {
-    const rect = hero.getBoundingClientRect();
+  section.addEventListener("mousemove", (e) => {
+    const rect = section.getBoundingClientRect();
     const x = (e.clientX - rect.left) / rect.width - 0.5;
     const y = (e.clientY - rect.top) / rect.height - 0.5;
     grid.style.transform = `rotateX(${22 - y * 6}deg) rotateZ(${-6 + x * 4}deg) scale(1.16)`;
   });
+}
+
+// Hero 3D Perspective Grid + Infinite Leftward Marquee + Mouse Parallax
+function initHeroGrid() {
+  const allCovers = PROJECTS.map((p) => p.images[0]);
+  setupPerspectiveMarquee("home", "heroGrid", allCovers);
 }
 
 // Typewriter Role Subtitle
@@ -1294,6 +1302,8 @@ function initGamesSlider() {
   const prevBtn = document.getElementById("gamesPrev");
   const nextBtn = document.getElementById("gamesNext");
   const dotsEl = document.getElementById("gamesDots");
+  const backdropImg = document.getElementById("gamesBackdropImg");
+  const gamesSection = document.getElementById("games");
   if (!stage || !prevBtn || !nextBtn) return;
 
   const cards = Array.from(stage.querySelectorAll(".game-card"));
@@ -1329,6 +1339,22 @@ function initGamesSlider() {
     });
 
     dots.forEach((d, i) => d.classList.toggle("active", i === activeGameIdx));
+
+    if (backdropImg) {
+      const activeLogo = cards[activeGameIdx]?.querySelector(".game-logo-img");
+      if (activeLogo) {
+        backdropImg.style.backgroundImage = `url('${activeLogo.getAttribute("src")}')`;
+      }
+    }
+  }
+
+  if (gamesSection && backdropImg) {
+    gamesSection.addEventListener("mousemove", (e) => {
+      const rect = gamesSection.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width - 0.5) * 24;
+      const y = ((e.clientY - rect.top) / rect.height - 0.5) * 18;
+      backdropImg.style.transform = `translate3d(${-x}px, ${-y}px, 0) scale(1.12)`;
+    });
   }
 
   window.refreshGamesStack = layoutStack;
@@ -1356,146 +1382,73 @@ function initGamesSlider() {
   layoutStack();
 }
 
-// Realistic Fractal Lightning Arcs Around Partner Logos on Hover
-function initSupportLightning() {
+function initSupportLogoFloat() {
   const wrap = document.getElementById("supportBannerWrap");
-  const canvas = document.getElementById("supportLightningCanvas");
-  if (!wrap || !canvas) return;
+  if (!wrap) return;
 
-  const ctx = canvas.getContext("2d");
-  let w = 0;
-  let h = 0;
-  let hovering = false;
-  let mouseX = 0;
-  let mouseY = 0;
-  let bolts = [];
+  const slices = Array.from(wrap.querySelectorAll(".support-slice"));
+  if (!slices.length) return;
+
+  const configs = [
+    { ampY: 8.5, ampX: 1.5, speed: 1.9, phase: 0.0 },
+    { ampY: -7.5, ampX: -1.2, speed: 1.75, phase: 1.1 },
+    { ampY: 9.0, ampX: 1.0, speed: 2.05, phase: 2.2 },
+    { ampY: -8.0, ampX: -1.4, speed: 1.85, phase: 3.4 },
+    { ampY: 8.0, ampX: 1.3, speed: 1.95, phase: 4.5 },
+    { ampY: -7.5, ampX: -1.1, speed: 1.8, phase: 5.4 },
+  ];
+
+  let intensity = 0;
+  let targetIntensity = 0;
   let rafId = null;
-  let lastSpawn = 0;
+  let time = 0;
+  let lastTs = 0;
 
-  function resize() {
-    w = canvas.clientWidth;
-    h = canvas.clientHeight;
-    canvas.width = w;
-    canvas.height = h;
-  }
+  function tick(ts) {
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min((ts - lastTs) / 1000, 0.05);
+    lastTs = ts;
+    time += dt;
 
-  function buildSegments(x1, y1, x2, y2, displace, depth, out) {
-    if (depth === 0) {
-      out.push({ x1, y1, x2, y2 });
+    const rate = targetIntensity > intensity ? 0.065 : 0.055;
+    intensity += (targetIntensity - intensity) * rate;
+
+    for (let i = 0; i < slices.length; i++) {
+      const cfg = configs[i % configs.length];
+      const y = Math.sin(time * cfg.speed + cfg.phase) * cfg.ampY * intensity;
+      const x = Math.cos(time * cfg.speed * 0.7 + cfg.phase) * cfg.ampX * intensity;
+      slices[i].style.translate = `${x.toFixed(2)}px ${y.toFixed(2)}px`;
+    }
+
+    if (targetIntensity === 0 && intensity < 0.002) {
+      intensity = 0;
+      for (let i = 0; i < slices.length; i++) {
+        slices[i].style.translate = "0px 0px";
+      }
+      rafId = null;
+      lastTs = 0;
       return;
     }
-    const mx = (x1 + x2) * 0.5 + (Math.random() - 0.5) * displace;
-    const my = (y1 + y2) * 0.5 + (Math.random() - 0.5) * displace;
-    buildSegments(x1, y1, mx, my, displace * 0.54, depth - 1, out);
-    buildSegments(mx, my, x2, y2, displace * 0.54, depth - 1, out);
 
-    // Natural secondary fork branch
-    if (depth >= 2 && Math.random() < 0.24) {
-      const angle = Math.atan2(y2 - y1, x2 - x1) + (Math.random() - 0.5) * 1.1;
-      const len = Math.hypot(x2 - x1, y2 - y1) * (0.45 + Math.random() * 0.4);
-      const bx = mx + Math.cos(angle) * len;
-      const by = my + Math.sin(angle) * len;
-      buildSegments(mx, my, bx, by, displace * 0.4, depth - 2, out);
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function startLoop() {
+    if (!rafId) {
+      lastTs = 0;
+      rafId = requestAnimationFrame(tick);
     }
   }
 
-  function spawnBolt() {
-    if (!w || !h) return;
-    const padX = 60;
-    const padY = 44;
-    const startX = mouseX + (Math.random() - 0.5) * 34;
-    const startY = mouseY + (Math.random() - 0.5) * 24;
-
-    const angle = Math.random() * Math.PI * 2;
-    const reach = 75 + Math.random() * 140;
-    const endX = Math.max(padX * 0.3, Math.min(w - padX * 0.3, startX + Math.cos(angle) * reach));
-    const endY = Math.max(padY * 0.3, Math.min(h - padY * 0.3, startY + Math.sin(angle) * reach * 0.65));
-
-    const segs = [];
-    buildSegments(startX, startY, endX, endY, 34, 4, segs);
-
-    bolts.push({
-      segs,
-      life: 1,
-      decay: 0.075 + Math.random() * 0.055
-    });
-
-    wrap.classList.add("has-flash");
-    setTimeout(() => {
-      if (!bolts.length) wrap.classList.remove("has-flash");
-    }, 90);
-  }
-
-  function render(now) {
-    ctx.clearRect(0, 0, w, h);
-    ctx.globalCompositeOperation = "lighter";
-
-    if (hovering && now - lastSpawn > 85 + Math.random() * 90) {
-      lastSpawn = now;
-      spawnBolt();
-      if (Math.random() < 0.4) spawnBolt();
-    }
-
-    for (let i = bolts.length - 1; i >= 0; i--) {
-      const b = bolts[i];
-      const a = b.life;
-
-      // Pass 1: Wide plasma glow
-      ctx.beginPath();
-      for (const s of b.segs) {
-        ctx.moveTo(s.x1, s.y1);
-        ctx.lineTo(s.x2, s.y2);
-      }
-      ctx.strokeStyle = `rgba(34, 211, 238, ${(a * 0.22).toFixed(3)})`;
-      ctx.lineWidth = 6;
-      ctx.lineCap = "round";
-      ctx.stroke();
-
-      // Pass 2: Electric cyan arc
-      ctx.strokeStyle = `rgba(125, 243, 255, ${(a * 0.65).toFixed(3)})`;
-      ctx.lineWidth = 2.1;
-      ctx.stroke();
-
-      // Pass 3: Razor-thin white core
-      ctx.strokeStyle = `rgba(255, 255, 255, ${(a * 0.95).toFixed(3)})`;
-      ctx.lineWidth = 0.85;
-      ctx.stroke();
-
-      b.life -= b.decay;
-      if (b.life <= 0) bolts.splice(i, 1);
-    }
-
-    ctx.globalCompositeOperation = "source-over";
-
-    if (hovering || bolts.length > 0) {
-      rafId = requestAnimationFrame(render);
-    } else {
-      wrap.classList.remove("has-flash");
-      rafId = null;
-    }
-  }
-
-  wrap.addEventListener("mouseenter", (e) => {
-    resize();
-    hovering = true;
-    const rect = canvas.getBoundingClientRect();
-    mouseX = e.clientX - rect.left;
-    mouseY = e.clientY - rect.top;
-    spawnBolt();
-    if (!rafId) rafId = requestAnimationFrame(render);
-  });
-
-  wrap.addEventListener("mousemove", (e) => {
-    const rect = canvas.getBoundingClientRect();
-    mouseX = e.clientX - rect.left;
-    mouseY = e.clientY - rect.top;
+  wrap.addEventListener("mouseenter", () => {
+    targetIntensity = 1;
+    startLoop();
   });
 
   wrap.addEventListener("mouseleave", () => {
-    hovering = false;
+    targetIntensity = 0;
+    startLoop();
   });
-
-  window.addEventListener("resize", resize);
 }
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -1510,6 +1463,6 @@ document.addEventListener("DOMContentLoaded", () => {
   initGamesSlider();
   initSoundFX();
   initInteractive3D();
-  initSupportLightning();
+  initSupportLogoFloat();
   initAnimations();
 });
