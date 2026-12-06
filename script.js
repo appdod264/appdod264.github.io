@@ -141,6 +141,24 @@ const PROJECTS = [
     ]
   },
   {
+    id: "bisikan-makam",
+    title: "Bisikan Makam",
+    category: "horror",
+    categoryLabel: "Horror & Concept",
+    tags: ["Horror Map", "Supernatural Thriller", "Psychological Horror"],
+    description:
+      "Map horor atmosferik dengan latar area pemakaman dan bangunan tua yang realistis serta lapuk. Berfokus pada detail lingkungan dan efek pelapukan untuk membangun rasa mencekam yang mendalam.",
+    descriptionEn:
+      "Atmospheric horror map featuring a hyper-realistic derelict cemetery and weathered structures, crafted with intricate detailing to evoke deep dread and immersion.",
+    images: [
+      "Bisikan Makam/kuburan1.png",
+      "Bisikan Makam/kuburan2.png",
+      "Bisikan Makam/kuburan3.png",
+      "Bisikan Makam/kuburan4.png",
+      "Bisikan Makam/kuburan5.png"
+    ]
+  },
+  {
     id: "atlas-club",
     title: "Atlas Club - Collapsed",
     category: "hangout",
@@ -270,11 +288,11 @@ const I18N = {
     navGames: "Games",
     navGamesMobile: "Games (4)",
     navProjects: "Projects",
-    navProjectsMobile: "Projects (15)",
+    navProjectsMobile: "Projects (16)",
     navSocmed: "Sosial Media",
     navOrder: "Order Now",
     heroGreeting: "Halo, Saya",
-    heroBtnProjects: "Lihat 15 Proyek",
+    heroBtnProjects: "Lihat 16 Proyek",
     aboutTag: "// 01 — TENTANG SAYA",
     aboutMeta: "BEKASI, 25 JUNI 2007 · SMK TEKNIK KOMPUTER &amp; JARINGAN (TKJ)",
     aboutBio: `
@@ -322,11 +340,11 @@ const I18N = {
     navGames: "Games",
     navGamesMobile: "Games (4)",
     navProjects: "Projects",
-    navProjectsMobile: "Projects (15)",
+    navProjectsMobile: "Projects (16)",
     navSocmed: "Social Media",
     navOrder: "Order Now",
     heroGreeting: "Hi, I'm",
-    heroBtnProjects: "Explore 15 Builds",
+    heroBtnProjects: "Explore 16 Builds",
     aboutTag: "// 01 — ABOUT ME",
     aboutMeta: "BEKASI, JUNE 25, 2007 · COMPUTER &amp; NETWORK ENGINEERING (TKJ)",
     aboutBio: `
