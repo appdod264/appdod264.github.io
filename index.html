@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=77" />
+  <link rel="stylesheet" href="style.css?v=111" />
 </head>
 <body>
   <!-- Reusable SVG Definitions -->
@@ -84,6 +84,7 @@
         <a href="#about" data-i18n="navAbout">About Me</a>
         <a href="#projects"><span data-i18n="navProjects">Projects</span> <span class="nav-badge mono">16</span></a>
         <a href="#games"><span data-i18n="navGames">Games</span> <span class="nav-badge mono">4</span></a>
+        <a href="#rating" data-i18n="navRating">Rating</a>
         <a href="#socmed" data-i18n="navSocmed">Sosial Media</a>
       </nav>
 
@@ -119,6 +120,7 @@
       <a href="#about" data-i18n="navAbout">About Me</a>
       <a href="#projects" data-i18n="navProjectsMobile">Projects (16)</a>
       <a href="#games" data-i18n="navGamesMobile">Games (4)</a>
+      <a href="#rating" data-i18n="navRating">Rating</a>
       <a href="#socmed" data-i18n="navSocmed">Sosial Media</a>
       <a href="#contact" class="btn btn-primary" data-i18n="navOrder">Order Now</a>
     </div>
@@ -132,28 +134,191 @@
         <div class="hero-vignette"></div>
       </div>
 
-      <div class="container hero-content">
-        <div class="hero-pill mono">
-          <span>ROBLOX MAP BUILDER &amp; ENVIRONMENT DESIGNER</span>
+      <div class="container hero-layout">
+        <div class="hero-content">
+          <div class="hero-pill mono">
+            <span>ROBLOX MAP BUILDER &amp; ENVIRONMENT DESIGNER</span>
+          </div>
+
+          <h1 class="hero-title">
+            <span data-i18n="heroGreeting">Halo, Saya</span> <span class="accent-word">Appdod</span>
+          </h1>
+
+          <p class="hero-subtitle">
+            <span id="typewriterText">Menciptakan dunia virtual Roblox yang detail, atmosferik, dan optimal.</span>
+          </p>
+
+          <div class="hero-ctas">
+            <a href="#projects" class="btn btn-primary btn-lg" data-i18n="heroBtnProjects">Lihat 16 Proyek</a>
+            <a href="https://discord.gg/AeqXtpbu98" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-lg">Appdod Community</a>
+          </div>
+
+          <div class="hero-proof">
+            <div class="hero-stats mono">
+              <div><strong>16+</strong><span>MAP BUILDS</span></div>
+              <div><strong>6 YEARS+</strong><span>EXPERIENCE</span></div>
+              <a href="#rating" class="hero-stat-link">
+                <strong id="heroRatingStat">5.0 ★</strong>
+                <span data-i18n="heroRatingLabel">RATING</span>
+              </a>
+            </div>
+          </div>
         </div>
 
-        <h1 class="hero-title">
-          <span data-i18n="heroGreeting">Halo, Saya</span> <span class="accent-word">Appdod</span><span class="cursor-block" aria-hidden="true"></span>
-        </h1>
+        <!-- Interactive Physics Lanyard ID Cards -->
+        <div class="lanyard-stage" id="lanyardStage" aria-label="Interactive ID Badges">
+          <!-- Unit 3 (Blank White Card — Behind Right) -->
+          <div class="lanyard-unit lanyard-unit-third" id="lanyardUnitThird">
+            <canvas class="lanyard-strap-canvas" id="lanyardCanvasThird" aria-hidden="true"></canvas>
+            <div class="lanyard-card lanyard-card-third" id="lanyardCardThird" tabindex="0">
+              <div class="lanyard-hardware" aria-hidden="true">
+                <svg class="clasp-svg" viewBox="0 0 44 64" fill="none">
+                  <defs>
+                    <linearGradient id="metalChromeW" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#ffffff"/>
+                      <stop offset="35%" stop-color="#a1a1aa"/>
+                      <stop offset="65%" stop-color="#e4e4e7"/>
+                      <stop offset="100%" stop-color="#52525b"/>
+                    </linearGradient>
+                    <linearGradient id="strapLoopW" x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0%" stop-color="#d4d4d0"/>
+                      <stop offset="50%" stop-color="#f4f4f0"/>
+                      <stop offset="100%" stop-color="#d4d4d0"/>
+                    </linearGradient>
+                  </defs>
+                  <rect x="10" y="0" width="24" height="20" rx="2" fill="url(#strapLoopW)"/>
+                  <line x1="12" y1="15" x2="32" y2="15" stroke="rgba(0,0,0,0.22)" stroke-width="1" stroke-dasharray="2 1.5"/>
+                  <circle cx="22" cy="8" r="3.4" fill="url(#metalChromeW)" stroke="#52525b" stroke-width="0.8"/>
+                  <path d="M11 20 H33 C35 20 35 26 31 28 L25 31 H19 L13 28 C9 26 9 20 11 20 Z" stroke="url(#metalChromeW)" stroke-width="3" fill="none"/>
+                  <rect x="18.5" y="29" width="7" height="7" rx="2" fill="url(#metalChromeW)" stroke="#52525b" stroke-width="0.7"/>
+                  <path d="M22 36 C16 36 14 43 15 50 C16 56 20 59 23 59 C27 59 30 55 29 49 C28 45 25 43 22 44" stroke="url(#metalChromeW)" stroke-width="3.6" stroke-linecap="round" fill="none"/>
+                </svg>
+              </div>
+              <div class="lanyard-card-thickness white-thickness" aria-hidden="true"></div>
+              <div class="lanyard-card-body blank-white-theme">
+                <div class="lanyard-pvc-texture" aria-hidden="true"></div>
+                <div class="lanyard-slot-punch white-punch" aria-hidden="true"></div>
+                <div class="lanyard-sheen" aria-hidden="true"></div>
+              </div>
+            </div>
+          </div>
 
-        <p class="hero-subtitle">
-          <span id="typewriterText">Menciptakan dunia virtual Roblox yang detail, atmosferik, dan optimal.</span>
-        </p>
+          <!-- Unit 2 (Behind — Pandawa Universe) -->
+          <div class="lanyard-unit lanyard-unit-back" id="lanyardUnitBack">
+            <canvas class="lanyard-strap-canvas" id="lanyardCanvasBack" aria-hidden="true"></canvas>
+            <div class="lanyard-card lanyard-card-back" id="lanyardCardBack" tabindex="0">
+              <div class="lanyard-hardware" aria-hidden="true">
+                <svg class="clasp-svg" viewBox="0 0 44 64" fill="none">
+                  <defs>
+                    <linearGradient id="metalChromeB" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#f4f4f5"/>
+                      <stop offset="35%" stop-color="#a1a1aa"/>
+                      <stop offset="65%" stop-color="#e4e4e7"/>
+                      <stop offset="100%" stop-color="#52525b"/>
+                    </linearGradient>
+                    <linearGradient id="strapLoopB" x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0%" stop-color="#fb923c"/>
+                      <stop offset="18%" stop-color="#141417"/>
+                      <stop offset="82%" stop-color="#141417"/>
+                      <stop offset="100%" stop-color="#fb923c"/>
+                    </linearGradient>
+                  </defs>
+                  <rect x="10" y="0" width="24" height="20" rx="2" fill="url(#strapLoopB)"/>
+                  <line x1="12" y1="15" x2="32" y2="15" stroke="#fdba74" stroke-width="1.2" stroke-dasharray="2 1.5"/>
+                  <circle cx="22" cy="8" r="3.4" fill="url(#metalChromeB)" stroke="#27272a" stroke-width="0.8"/>
+                  <path d="M11 20 H33 C35 20 35 26 31 28 L25 31 H19 L13 28 C9 26 9 20 11 20 Z" stroke="url(#metalChromeB)" stroke-width="3" fill="none"/>
+                  <rect x="18.5" y="29" width="7" height="7" rx="2" fill="url(#metalChromeB)" stroke="#3f3f46" stroke-width="0.7"/>
+                  <path d="M22 36 C16 36 14 43 15 50 C16 56 20 59 23 59 C27 59 30 55 29 49 C28 45 25 43 22 44" stroke="url(#metalChromeB)" stroke-width="3.6" stroke-linecap="round" fill="none"/>
+                </svg>
+              </div>
+              <div class="lanyard-card-thickness pandawa-thickness" aria-hidden="true"></div>
+              <div class="lanyard-card-body pandawa-theme">
+                <div class="lanyard-pvc-texture" aria-hidden="true"></div>
+                <div class="pandawa-spine" aria-hidden="true">
+                  <span>PANDAWA UNIVERSE</span>
+                </div>
+                <div class="lanyard-slot-punch pandawa-punch" aria-hidden="true"></div>
+                <div class="lanyard-sheen" aria-hidden="true"></div>
 
-        <div class="hero-ctas">
-          <a href="#projects" class="btn btn-primary btn-lg" data-i18n="heroBtnProjects">Lihat 16 Proyek</a>
-          <a href="https://discord.gg/AeqXtpbu98" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-lg">Appdod Community</a>
-        </div>
+                <div class="pandawa-main">
+                  <div class="pandawa-top-row">
+                    <span class="pandawa-role-top">BUILDER</span>
+                  </div>
 
-        <div class="hero-proof">
-          <div class="hero-stats mono">
-            <div><strong>16+</strong><span>MAP BUILDS</span></div>
-            <div><strong>6 YEARS+</strong><span>EXPERIENCE</span></div>
+                  <div class="pandawa-crest-stage">
+                    <img
+                      src="LogoKartu/PandawaUniverse.png"
+                      alt="Pandawa Universe"
+                      class="lanyard-logo-img-pandawa"
+                      draggable="false"
+                    />
+                  </div>
+
+                  <div class="pandawa-bottom-block">
+                    <span class="pandawa-person-name">Appdod</span>
+                    <span class="pandawa-accent-line" aria-hidden="true"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Unit 1 (Front — Jothem Studio) -->
+          <div class="lanyard-unit lanyard-unit-front" id="lanyardUnitFront">
+            <canvas class="lanyard-strap-canvas" id="lanyardCanvasFront" aria-hidden="true"></canvas>
+            <div class="lanyard-card lanyard-card-front" id="lanyardCardFront" tabindex="0">
+              <div class="lanyard-hardware" aria-hidden="true">
+                <svg class="clasp-svg" viewBox="0 0 44 64" fill="none">
+                  <defs>
+                    <linearGradient id="metalChromeF" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#ffffff"/>
+                      <stop offset="35%" stop-color="#a1a1aa"/>
+                      <stop offset="65%" stop-color="#e4e4e7"/>
+                      <stop offset="100%" stop-color="#3f3f46"/>
+                    </linearGradient>
+                    <linearGradient id="strapLoopF" x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0%" stop-color="#0f1013"/>
+                      <stop offset="50%" stop-color="#22242a"/>
+                      <stop offset="100%" stop-color="#0d0e11"/>
+                    </linearGradient>
+                  </defs>
+                  <rect x="10" y="0" width="24" height="20" rx="2" fill="url(#strapLoopF)"/>
+                  <line x1="12" y1="15" x2="32" y2="15" stroke="rgba(255,255,255,0.18)" stroke-width="1" stroke-dasharray="2 1.5"/>
+                  <circle cx="22" cy="8" r="3.4" fill="url(#metalChromeF)" stroke="#18181b" stroke-width="0.8"/>
+                  <path d="M11 20 H33 C35 20 35 26 31 28 L25 31 H19 L13 28 C9 26 9 20 11 20 Z" stroke="url(#metalChromeF)" stroke-width="3" fill="none"/>
+                  <rect x="18.5" y="29" width="7" height="7" rx="2" fill="url(#metalChromeF)" stroke="#27272a" stroke-width="0.7"/>
+                  <path d="M22 36 C16 36 14 43 15 50 C16 56 20 59 23 59 C27 59 30 55 29 49 C28 45 25 43 22 44" stroke="url(#metalChromeF)" stroke-width="3.6" stroke-linecap="round" fill="none"/>
+                </svg>
+              </div>
+              <div class="lanyard-card-thickness dark-thickness" aria-hidden="true"></div>
+              <div class="lanyard-card-body jothem-theme">
+                <div class="lanyard-pvc-texture" aria-hidden="true"></div>
+                <div class="lanyard-slot-punch" aria-hidden="true"></div>
+                <div class="lanyard-sheen" aria-hidden="true"></div>
+
+                <div class="lanyard-head-row">
+                  <span class="lanyard-studio-tag">JOTHEM STUDIO</span>
+                  <span class="lanyard-staff-tag">STAFF</span>
+                </div>
+
+                <div class="lanyard-center-emblem">
+                  <img
+                    src="LogoKartu/JothemStudio.png"
+                    alt="Jothem Studio"
+                    class="lanyard-logo-img"
+                    draggable="false"
+                  />
+                  <svg class="lanyard-logo-svg" viewBox="0 0 200 200" fill="none" style="display:none;" aria-hidden="true">
+                    <path d="M98 34H142C149 34 152 42 147 47L112 88M86 44L134 116C141 127 134 146 116 150C98 154 78 142 74 124M112 96L72 44M52 120C52 146 74 166 102 166C124 166 142 152 144 130" stroke="#FAFAFA" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </div>
+
+                <div class="lanyard-footer-clean">
+                  <span class="lanyard-name">Appdod</span>
+                  <span class="lanyard-role-clean">Builder</span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -339,9 +504,9 @@
           <div class="games-track games-stack-stage" id="gamesTrack">
           <!-- 1. ANMU [HORROR] -->
           <article class="game-card" data-gidx="0">
-            <div class="game-ambient-bg" style="background-image: url('GameDevelopment/ANMU.webp');" aria-hidden="true"></div>
+            <div class="game-ambient-bg" style="background-image: url('Project/GameDevelopment/ANMU.webp');" aria-hidden="true"></div>
             <span class="game-index mono" aria-hidden="true">01</span>
-            <img class="game-logo-img" src="GameDevelopment/ANMU.webp" alt="ANMU [HORROR]" loading="lazy" />
+            <img class="game-logo-img" src="Project/GameDevelopment/ANMU.webp" alt="ANMU [HORROR]" loading="lazy" />
             <div class="game-simple-info">
               <div class="game-meta-row">
                 <span class="game-studio mono">Jothem Studio</span>
@@ -358,9 +523,9 @@
 
           <!-- 2. Mount Aksara -->
           <article class="game-card" data-gidx="1">
-            <div class="game-ambient-bg" style="background-image: url('GameDevelopment/aksara.webp');" aria-hidden="true"></div>
+            <div class="game-ambient-bg" style="background-image: url('Project/GameDevelopment/aksara.webp');" aria-hidden="true"></div>
             <span class="game-index mono" aria-hidden="true">02</span>
-            <img class="game-logo-img" src="GameDevelopment/aksara.webp" alt="Mount Aksara" loading="lazy" />
+            <img class="game-logo-img" src="Project/GameDevelopment/aksara.webp" alt="Mount Aksara" loading="lazy" />
             <div class="game-simple-info">
               <div class="game-meta-row">
                 <span class="game-studio mono">Appdod Plus+</span>
@@ -377,9 +542,9 @@
 
           <!-- 3. [UPD] Perang Bantal (51.2K+ Visits) -->
           <article class="game-card" data-gidx="2" data-studio-logo="pandawa">
-            <div class="game-ambient-bg" style="background-image: url('GameDevelopment/perang%20bantal.webp');" aria-hidden="true"></div>
+            <div class="game-ambient-bg" style="background-image: url('Project/GameDevelopment/perang%20bantal.webp');" aria-hidden="true"></div>
             <span class="game-index mono" aria-hidden="true">03</span>
-            <img class="game-logo-img" src="GameDevelopment/perang%20bantal.webp" alt="Perang Bantal" loading="lazy" />
+            <img class="game-logo-img" src="Project/GameDevelopment/perang%20bantal.webp" alt="Perang Bantal" loading="lazy" />
             <div class="game-simple-info">
               <div class="game-meta-row">
                 <span class="game-studio mono">Pandawa Universe &#10003;</span>
@@ -396,9 +561,9 @@
 
           <!-- 4. [UPD] BENTENGAN (22.8K+ Visits) -->
           <article class="game-card" data-gidx="3" data-studio-logo="jothem">
-            <div class="game-ambient-bg" style="background-image: url('GameDevelopment/bentengan.webp');" aria-hidden="true"></div>
+            <div class="game-ambient-bg" style="background-image: url('Project/GameDevelopment/bentengan.webp');" aria-hidden="true"></div>
             <span class="game-index mono" aria-hidden="true">04</span>
-            <img class="game-logo-img" src="GameDevelopment/bentengan.webp" alt="BENTENGAN" loading="lazy" />
+            <img class="game-logo-img" src="Project/GameDevelopment/bentengan.webp" alt="BENTENGAN" loading="lazy" />
             <div class="game-simple-info">
               <div class="game-meta-row">
                 <span class="game-studio mono">Jothem Studio</span>
@@ -428,6 +593,57 @@
           </div>
         </div>
       </div>
+      <div class="torn-edge torn-projects" aria-hidden="true">
+        <svg viewBox="0 0 1440 48" preserveAspectRatio="none"><use href="#torn-paper-svg"/></svg>
+      </div>
+    </section>
+
+    <!-- Compact Single-Row Verified Client Ratings -->
+    <section class="rating-section" id="rating">
+      <div class="container">
+        <div class="rating-header">
+          <div>
+            <span class="mono section-tag dark-accent" id="ratingAdminTrigger" data-i18n="ratingTag">// 04 — RATING</span>
+            <h2 class="section-title dark-text" data-i18n="ratingTitle">Rating</h2>
+          </div>
+
+          <div class="rating-summary-bar">
+            <div class="rating-score-pill">
+              <strong id="ratingAvgBig">5.0</strong>
+              <span class="rating-stars-static" aria-hidden="true">&#9733;</span>
+              <span class="mono rating-count-label" id="ratingCountLabel">0 ULASAN</span>
+            </div>
+            <button class="btn btn-dark" id="toggleRatingFormBtn" type="button" data-i18n="ratingBtnOpen">+ Beri Rating</button>
+          </div>
+        </div>
+
+        <!-- Compact Inline Client Rating Bar -->
+        <div class="rating-form-wrap" id="ratingFormWrap" hidden>
+          <form class="rating-form rating-form-compact" id="ratingForm" novalidate>
+            <div class="rating-compact-row">
+              <input type="text" id="ratingUsernameInput" placeholder="Username Roblox" required autocomplete="off" />
+              <input type="password" id="ratingAccessCodeInput" placeholder="Kode Akses Klien" required autocomplete="off" />
+              <div class="rating-star-picker" id="ratingStarPicker" role="radiogroup" aria-label="Pilih rating bintang">
+                <button type="button" class="star-pick active" data-star="1" aria-label="1 bintang">&#9733;</button>
+                <button type="button" class="star-pick active" data-star="2" aria-label="2 bintang">&#9733;</button>
+                <button type="button" class="star-pick active" data-star="3" aria-label="3 bintang">&#9733;</button>
+                <button type="button" class="star-pick active" data-star="4" aria-label="4 bintang">&#9733;</button>
+                <button type="button" class="star-pick active" data-star="5" aria-label="5 bintang">&#9733;</button>
+              </div>
+            </div>
+
+            <div class="rating-compact-bottom">
+              <input type="text" id="ratingCommentInput" placeholder="Tulis ulasan singkat..." required />
+              <button type="submit" class="btn btn-primary" id="ratingSubmitBtn" data-i18n="ratingSubmit">Kirim</button>
+              <button type="button" class="rating-form-close mono" id="closeRatingFormBtn" aria-label="Tutup form">&times;</button>
+            </div>
+            <span class="rating-form-status" id="ratingFormStatus" aria-live="polite"></span>
+          </form>
+        </div>
+
+        <div class="rating-strip" id="ratingGrid"></div>
+      </div>
+
       <div class="torn-edge torn-connect" aria-hidden="true">
         <svg viewBox="0 0 1440 48" preserveAspectRatio="none"><use href="#torn-paper-svg"/></svg>
       </div>
@@ -437,7 +653,7 @@
     <section class="connect-section" id="contact">
       <div class="container">
         <div class="connect-head">
-          <span class="mono section-tag" data-i18n="connectTag">// 04 — COLLABORATE &amp; ORDER</span>
+          <span class="mono section-tag" data-i18n="connectTag">// 05 — COLLABORATE &amp; ORDER</span>
           <h2 class="section-title" data-i18n="connectTitle">Mulai Proyek atau Terhubung</h2>
           <p class="connect-sub" data-i18n="connectSub">
             Ingin memiliki map yang unik, detail, dan sesuai dengan konsep Anda? Mari berdiskusi dan wujudkan proyek impian Anda bersama saya.
@@ -607,6 +823,6 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-  <script src="script.js?v=77"></script>
+  <script src="script.js?v=112"></script>
 </body>
 </html>

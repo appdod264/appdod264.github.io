@@ -290,9 +290,11 @@ const I18N = {
     navProjects: "Projects",
     navProjectsMobile: "Projects (16)",
     navSocmed: "Sosial Media",
+    navRating: "Rating",
     navOrder: "Order Now",
     heroGreeting: "Halo, Saya",
     heroBtnProjects: "Lihat 16 Proyek",
+    heroRatingLabel: "RATING",
     aboutTag: "// 01 — TENTANG SAYA",
     aboutMeta: "BEKASI, 25 JUNI 2007 · SMK TEKNIK KOMPUTER &amp; JARINGAN (TKJ)",
     aboutBio: `
@@ -312,7 +314,7 @@ const I18N = {
     projectsTag: "// 02 — COMPLETE ARCHIVE",
     projectsTitle: "Semua Karya &amp; Map Build",
     filterAllText: "Semua",
-    connectTag: "// 04 — COLLABORATE &amp; ORDER",
+    connectTag: "// 05 — COLLABORATE &amp; ORDER",
     connectTitle: "Mulai Proyek atau Terhubung",
     connectSub: "Ingin memiliki map yang unik, detail, dan sesuai dengan konsep Anda? Mari berdiskusi dan wujudkan proyek impian Anda bersama saya.",
     orderTitle: "Order Map Custom",
@@ -342,9 +344,11 @@ const I18N = {
     navProjects: "Projects",
     navProjectsMobile: "Projects (16)",
     navSocmed: "Social Media",
+    navRating: "Rating",
     navOrder: "Order Now",
     heroGreeting: "Hi, I'm",
     heroBtnProjects: "Explore 16 Builds",
+    heroRatingLabel: "RATING",
     aboutTag: "// 01 — ABOUT ME",
     aboutMeta: "BEKASI, JUNE 25, 2007 · COMPUTER &amp; NETWORK ENGINEERING (TKJ)",
     aboutBio: `
@@ -364,7 +368,7 @@ const I18N = {
     projectsTag: "// 02 — COMPLETE ARCHIVE",
     projectsTitle: "All Works &amp; Map Builds",
     filterAllText: "All",
-    connectTag: "// 04 — COLLABORATE &amp; ORDER",
+    connectTag: "// 05 — COLLABORATE &amp; ORDER",
     connectTitle: "Start a Project or Connect",
     connectSub: "Looking for a unique, detailed map tailored to your concept? Let's discuss and bring your vision to life together.",
     orderTitle: "Custom Map Commission",
@@ -390,7 +394,8 @@ const I18N = {
 let currentLang = localStorage.getItem("appdod_lang") || "id";
 
 function safeSrc(path) {
-  return encodeURI(path);
+  const clean = path.startsWith("Project/") ? path : `Project/${path}`;
+  return encodeURI(clean);
 }
 
 // Language Switcher
@@ -1451,10 +1456,810 @@ function initSupportLogoFloat() {
   });
 }
 
+// Build a subtle offscreen fabric weave CanvasPattern once for photographic lanyard texture
+function createFabricPattern(ctx, baseHex, weaveAlpha) {
+  const tile = document.createElement("canvas");
+  tile.width = 8;
+  tile.height = 8;
+  const tctx = tile.getContext("2d");
+  tctx.fillStyle = baseHex;
+  tctx.fillRect(0, 0, 8, 8);
+  tctx.fillStyle = `rgba(255, 255, 255, ${weaveAlpha})`;
+  tctx.fillRect(0, 0, 4, 2);
+  tctx.fillRect(4, 4, 4, 2);
+  tctx.fillStyle = "rgba(0, 0, 0, 0.25)";
+  tctx.fillRect(4, 2, 4, 2);
+  tctx.fillRect(0, 6, 4, 2);
+  return ctx.createPattern(tile, "repeat");
+}
+
+function drawPatternStrap(canvas, ax, ay, mx, my, cx, cy, baseColor, edgeColor, motifColor, accentPiping, printLabel) {
+  if (!canvas) return;
+  const w = canvas.clientWidth;
+  const h = canvas.clientHeight;
+  if (!w || !h) return;
+
+  if (canvas.width !== w || canvas.height !== h) {
+    canvas.width = w;
+    canvas.height = h;
+  }
+
+  const ctx = canvas.getContext("2d");
+  ctx.clearRect(0, 0, w, h);
+
+  // Canvas origin is (-900, -420) relative to stage
+  const ox = 900;
+  const oy = 420;
+  const p0x = ax + ox;
+  const p0y = ay + oy;
+  const p1x = mx + ox;
+  const p1y = my + oy;
+  const p2x = cx + ox;
+  const p2y = cy + oy;
+
+  const strapWidth = 24;
+  const halfW = strapWidth * 0.5;
+
+  // Soft drop shadow
+  ctx.save();
+  ctx.lineCap = "butt";
+  ctx.beginPath();
+  ctx.moveTo(p0x + 5, p0y + 9);
+  ctx.quadraticCurveTo(p1x + 5, p1y + 9, p2x + 5, p2y + 9);
+  ctx.lineWidth = strapWidth;
+  ctx.strokeStyle = "rgba(0, 0, 0, 0.48)";
+  ctx.stroke();
+
+  // Outer selvedge trim
+  ctx.beginPath();
+  ctx.moveTo(p0x, p0y);
+  ctx.quadraticCurveTo(p1x, p1y, p2x, p2y);
+  ctx.lineWidth = strapWidth;
+  ctx.strokeStyle = edgeColor;
+  ctx.stroke();
+
+  // Woven fabric pattern body
+  if (!canvas._fabricPattern) {
+    canvas._fabricPattern = createFabricPattern(ctx, baseColor, 0.045);
+  }
+  ctx.beginPath();
+  ctx.moveTo(p0x, p0y);
+  ctx.quadraticCurveTo(p1x, p1y, p2x, p2y);
+  ctx.lineWidth = strapWidth - 2;
+  ctx.strokeStyle = canvas._fabricPattern || baseColor;
+  ctx.stroke();
+
+  const totalLen = Math.hypot(p2x - p0x, p2y - p0y);
+  const stepDist = 11;
+  const steps = Math.max(24, Math.min(120, Math.floor(totalLen / stepDist)));
+  const pts = [];
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const inv = 1 - t;
+    const x = inv * inv * p0x + 2 * inv * t * p1x + t * t * p2x;
+    const y = inv * inv * p0y + 2 * inv * t * p1y + t * t * p2y;
+
+    const dx = 2 * inv * (p1x - p0x) + 2 * t * (p2x - p1x);
+    const dy = 2 * inv * (p1y - p0y) + 2 * t * (p2y - p1y);
+    const len = Math.hypot(dx, dy) || 1;
+    pts.push({ x, y, tx: dx / len, ty: dy / len, nx: -dy / len, ny: dx / len });
+  }
+
+  // Subtle satin sheen along left edge of the strap
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.055)";
+  ctx.beginPath();
+  for (let i = 0; i <= steps; i++) {
+    const p = pts[i];
+    const hx = p.x - p.nx * (halfW - 5);
+    const hy = p.y - p.ny * (halfW - 5);
+    if (i === 0) ctx.moveTo(hx, hy);
+    else ctx.lineTo(hx, hy);
+  }
+  ctx.stroke();
+
+  // Optional dual edge trim stripe (e.g. orange-black Pandawa strap)
+  if (motifColor && motifColor !== "none") {
+    ctx.lineWidth = 2.6;
+    ctx.strokeStyle = motifColor;
+    ctx.beginPath();
+    for (let i = 0; i <= steps; i++) {
+      const p = pts[i];
+      const lx = p.x - p.nx * (halfW - 2.2);
+      const ly = p.y - p.ny * (halfW - 2.2);
+      if (i === 0) ctx.moveTo(lx, ly);
+      else ctx.lineTo(lx, ly);
+    }
+    ctx.stroke();
+
+    ctx.beginPath();
+    for (let i = 0; i <= steps; i++) {
+      const p = pts[i];
+      const rx = p.x + p.nx * (halfW - 2.2);
+      const ry = p.y + p.ny * (halfW - 2.2);
+      if (i === 0) ctx.moveTo(rx, ry);
+      else ctx.lineTo(rx, ry);
+    }
+    ctx.stroke();
+  }
+
+  // Screen-printed studio wordmark at continuous Bezier t = 0.78 (zero discrete index jumps)
+  if (printLabel) {
+    const lt = 0.78;
+    const linv = 1 - lt;
+    const lx = linv * linv * p0x + 2 * linv * lt * p1x + lt * lt * p2x;
+    const ly = linv * linv * p0y + 2 * linv * lt * p1y + lt * lt * p2y;
+    const ldx = 2 * linv * (p1x - p0x) + 2 * lt * (p2x - p1x);
+    const ldy = 2 * linv * (p1y - p0y) + 2 * lt * (p2y - p1y);
+    const angle = Math.atan2(ldy, ldx);
+
+    ctx.font = "700 8px Outfit, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = accentPiping;
+    ctx.save();
+    ctx.translate(lx, ly);
+    ctx.rotate(angle);
+    ctx.fillText(printLabel, 0, 0);
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+function initLanyardCards() {
+  const stage = document.getElementById("lanyardStage");
+  const unitFront = document.getElementById("lanyardUnitFront");
+  const unitBack = document.getElementById("lanyardUnitBack");
+  const unitThird = document.getElementById("lanyardUnitThird");
+  const cardFront = document.getElementById("lanyardCardFront");
+  const cardBack = document.getElementById("lanyardCardBack");
+  const cardThird = document.getElementById("lanyardCardThird");
+  const canvasFront = document.getElementById("lanyardCanvasFront");
+  const canvasBack = document.getElementById("lanyardCanvasBack");
+  const canvasThird = document.getElementById("lanyardCanvasThird");
+  if (!stage || !unitFront || !unitBack || !cardFront || !cardBack) return;
+
+  function makeCardState(unitEl, el, canvasEl, cfg) {
+    return {
+      unitEl,
+      el,
+      sheenEl: el.querySelector(".lanyard-sheen"),
+      foilEl: el.querySelector(".lanyard-holo-foil"),
+      canvasEl,
+      cfg,
+      x: 0,
+      y: 0,
+      targetX: 0,
+      targetY: 0,
+      vx: 0,
+      vy: 0,
+      angle: cfg.restAngle,
+      vAngle: 0,
+      tiltX: 0,
+      tiltY: 0,
+      dragging: false,
+      pointerId: null,
+      grabOffsetX: 0,
+      grabOffsetY: 0
+    };
+  }
+
+  const cards = [
+    ...(unitThird && cardThird
+      ? [
+          makeCardState(unitThird, cardThird, canvasThird, {
+            anchorOffsetX: 78,
+            anchorY: -360,
+            restOffsetX: 78,
+            ropeLen: 438,
+            restAngle: 0,
+            phase: 3.1,
+            baseColor: "#ecece8",
+            edgeColor: "#cfcfc9",
+            motifColor: "none",
+            accentPiping: "rgba(0, 0, 0, 0.15)",
+            printLabel: ""
+          })
+        ]
+      : []),
+    makeCardState(unitBack, cardBack, canvasBack, {
+      anchorOffsetX: -40,
+      anchorY: -360,
+      restOffsetX: -40,
+      ropeLen: 452,
+      restAngle: 0,
+      phase: 0.4,
+      baseColor: "#141211",
+      edgeColor: "#ea580c",
+      motifColor: "#fb923c",
+      accentPiping: "#fdba74",
+      printLabel: "P A N D A W A"
+    }),
+    makeCardState(unitFront, cardFront, canvasFront, {
+      anchorOffsetX: 28,
+      anchorY: -360,
+      restOffsetX: 28,
+      ropeLen: 470,
+      restAngle: 0,
+      phase: 1.9,
+      baseColor: "#141519",
+      edgeColor: "#0a0a0c",
+      motifColor: "none",
+      accentPiping: "rgba(255, 255, 255, 0.52)",
+      printLabel: "J O T H E M"
+    })
+  ];
+
+  function getRestPos(c) {
+    const w = stage.clientWidth || 360;
+    const cardW = c.el.offsetWidth || 236;
+    const centerX = w * 0.5 - cardW * 0.5;
+    return {
+      anchorX: w * 0.5 + c.cfg.anchorOffsetX,
+      anchorY: c.cfg.anchorY,
+      restX: centerX + c.cfg.restOffsetX,
+      restY: c.cfg.anchorY + c.cfg.ropeLen,
+      cardW
+    };
+  }
+
+  function releaseCard(c) {
+    if (!c.dragging) return;
+    if (c.pointerId !== null) {
+      try {
+        c.el.releasePointerCapture(c.pointerId);
+      } catch (_) {}
+    }
+    c.dragging = false;
+    c.pointerId = null;
+    c.el.classList.remove("is-dragging");
+  }
+
+  function releaseAll() {
+    cards.forEach(releaseCard);
+  }
+
+  window.addEventListener("blur", releaseAll);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) releaseAll();
+  });
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Meta" || e.key === "Escape" || e.key === "OS") {
+      releaseAll();
+    }
+  });
+  window.addEventListener("pointerup", releaseAll);
+  window.addEventListener("pointercancel", releaseAll);
+
+  cards.forEach((c) => {
+    const pos = getRestPos(c);
+    c.x = pos.restX;
+    c.y = pos.restY;
+
+    c.el.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0 && e.pointerType === "mouse") return;
+      e.preventDefault();
+      c.dragging = true;
+      c.pointerId = e.pointerId;
+      c.el.classList.add("is-dragging");
+      try {
+        c.el.setPointerCapture(e.pointerId);
+      } catch (_) {}
+
+      cards.forEach((other, idx) => {
+        other.unitEl.style.zIndex = other === c ? "6" : String(idx + 1);
+      });
+
+      const rect = stage.getBoundingClientRect();
+      const px = e.clientX - rect.left;
+      const py = e.clientY - rect.top;
+      c.grabOffsetX = px - c.x;
+      c.grabOffsetY = py - c.y;
+      c.targetX = c.x;
+      c.targetY = c.y;
+    });
+
+    c.el.addEventListener("pointermove", (e) => {
+      if (!c.dragging || e.pointerId !== c.pointerId) return;
+      if (e.pointerType === "mouse" && (e.buttons & 1) === 0) {
+        releaseCard(c);
+        return;
+      }
+
+      const rect = stage.getBoundingClientRect();
+      const px = e.clientX - rect.left;
+      const py = e.clientY - rect.top;
+
+      c.targetX = px - c.grabOffsetX;
+      c.targetY = py - c.grabOffsetY;
+    });
+
+    c.el.addEventListener("pointerup", (e) => {
+      if (e.pointerId === c.pointerId) releaseCard(c);
+    });
+    c.el.addEventListener("pointercancel", () => releaseCard(c));
+    c.el.addEventListener("lostpointercapture", () => releaseCard(c));
+  });
+
+  let breezeTime = 0;
+  function step() {
+    breezeTime += 0.016;
+
+    cards.forEach((c) => {
+      const pos = getRestPos(c);
+
+      if (!c.dragging) {
+        // Gentle, organic indoor breeze sway + calm spring return
+        const windX =
+          Math.sin(breezeTime * 0.82 + c.cfg.phase) * 7.5 +
+          Math.sin(breezeTime * 1.38 + c.cfg.phase * 1.6) * 2.8;
+        const windY = Math.cos(breezeTime * 0.65 + c.cfg.phase) * 2.4;
+
+        const fx = (pos.restX + windX - c.x) * 0.012;
+        const fy = (pos.restY + windY - c.y) * 0.012;
+
+        c.vx = (c.vx + fx) * 0.87;
+        c.vy = (c.vy + fy) * 0.87;
+        c.x += c.vx;
+        c.y += c.vy;
+
+        const dx = (c.x + pos.cardW * 0.5) - pos.anchorX;
+        const dy = Math.max(90, c.y - pos.anchorY);
+        const ropeSwingDeg = Math.atan2(dx, dy) * (-180 / Math.PI) * 0.48;
+        const windRot = Math.sin(breezeTime * 0.82 + c.cfg.phase + 0.4) * 1.8;
+        const targetAngle = c.cfg.restAngle + ropeSwingDeg + windRot + c.vx * 0.35;
+        c.vAngle = (c.vAngle + (targetAngle - c.angle) * 0.04) * 0.88;
+        c.angle += c.vAngle;
+
+        const windTiltY = Math.sin(breezeTime * 0.74 + c.cfg.phase) * 6.5;
+        const windTiltX = Math.cos(breezeTime * 0.58 + c.cfg.phase) * 2.8;
+        c.tiltX += (windTiltX - c.tiltX) * 0.06;
+        c.tiltY += (windTiltY - c.tiltY) * 0.06;
+      } else {
+        // Smooth, jitter-free glide to cursor inside rAF
+        const nextVx = (c.targetX - c.x) * 0.24;
+        const nextVy = (c.targetY - c.y) * 0.24;
+        c.vx += (nextVx - c.vx) * 0.45;
+        c.vy += (nextVy - c.vy) * 0.45;
+        c.x += c.vx;
+        c.y += c.vy;
+
+        const targetAngle = Math.max(-22, Math.min(22, c.cfg.restAngle + c.vx * 0.65));
+        c.angle += (targetAngle - c.angle) * 0.14;
+
+        const targetTiltY = Math.max(-18, Math.min(18, c.vx * 0.85));
+        const targetTiltX = Math.max(-14, Math.min(14, -c.vy * 0.65));
+        c.tiltY += (targetTiltY - c.tiltY) * 0.14;
+        c.tiltX += (targetTiltX - c.tiltX) * 0.14;
+      }
+
+      c.el.style.transform =
+        `perspective(1100px) translate3d(${c.x.toFixed(2)}px, ${c.y.toFixed(2)}px, 0) ` +
+        `rotateZ(${c.angle.toFixed(2)}deg) rotateX(${c.tiltX.toFixed(2)}deg) rotateY(${c.tiltY.toFixed(2)}deg)`;
+
+      if (c.sheenEl) {
+        const sx = (c.tiltY * 2.2).toFixed(1);
+        const sy = (-c.tiltX * 2.2).toFixed(1);
+        c.sheenEl.style.transform = `translate3d(${sx}px, ${sy}px, 0)`;
+      }
+
+      if (c.foilEl) {
+        const hue = Math.round(c.tiltY * 4);
+        c.foilEl.style.filter = `hue-rotate(${hue}deg) brightness(${1 + Math.abs(c.tiltY) * 0.015})`;
+      }
+
+      const rad = (c.angle * Math.PI) / 180;
+      const clipX = c.x + pos.cardW * 0.5 + Math.sin(rad) * 45;
+      const clipY = c.y + 8 - Math.cos(rad) * 45;
+      const midX = (pos.anchorX + clipX) * 0.5;
+      const midY = (pos.anchorY + clipY) * 0.5;
+
+      drawPatternStrap(
+        c.canvasEl,
+        pos.anchorX,
+        pos.anchorY,
+        midX,
+        midY,
+        clipX,
+        clipY,
+        c.cfg.baseColor,
+        c.cfg.edgeColor,
+        c.cfg.motifColor,
+        c.cfg.accentPiping,
+        c.cfg.printLabel
+      );
+    });
+
+    requestAnimationFrame(step);
+  }
+
+  requestAnimationFrame(step);
+}
+
+// Verified Client Ratings (Allowlist + Access Code + Live Roblox Avatar & Verified Badge)
+const CLIENT_ACCESS_CODES = ["264"];
+const ADMIN_DELETE_CODE = "264-ADMIN"; // Hanya kamu yang tahu kode ini untuk menghapus rating
+const ALLOWED_ROBLOX_USERNAMES = []; // Kosongkan untuk cek kode akses saja, atau isi ["username1", "username2"] untuk kunci ke username tertentu
+const VERIFIED_REVIEWS = []; // Tambahkan ulasan permanen di sini agar tampil ke semua pengunjung
+
+const ROBLOX_VERIFIED_SVG = `<svg class="roblox-verified-icon" viewBox="0 0 24 24" aria-label="Verified on Roblox" title="Verified on Roblox"><rect x="2" y="2" width="20" height="20" rx="5.5" fill="#0066FF"/><path d="M7.8 12.2L10.6 15L16.4 9.2" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`;
+
+async function fetchRobloxProfile(username) {
+  const clean = username.replace(/^@/, "").trim();
+  let user = null;
+
+  // Try 1: Official usernames POST endpoint via roproxy (highest rate limit & accurate hasVerifiedBadge)
+  try {
+    const userRes = await fetch("https://users.roproxy.com/v1/usernames/users", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ usernames: [clean], excludeBannedUsers: true })
+    });
+    if (userRes.ok) {
+      const userData = await userRes.json();
+      user = userData?.data?.[0] || null;
+    }
+  } catch (_) {}
+
+  // Try 2: GET search via roproxy
+  if (!user) {
+    try {
+      const searchRes = await fetch(
+        `https://users.roproxy.com/v1/users/search?keyword=${encodeURIComponent(clean)}&limit=10`
+      );
+      if (searchRes.ok) {
+        const searchData = await searchRes.json();
+        const list = searchData?.data || [];
+        user = list.find((u) => u.name.toLowerCase() === clean.toLowerCase()) || null;
+      }
+    } catch (_) {}
+  }
+
+  // Try 3: Backup GET search via corsproxy.io -> users.roblox.com
+  if (!user) {
+    try {
+      const target = `https://users.roblox.com/v1/users/search?keyword=${encodeURIComponent(clean)}&limit=10`;
+      const proxyRes = await fetch(`https://corsproxy.io/?${encodeURIComponent(target)}`);
+      if (proxyRes.ok) {
+        const proxyData = await proxyRes.json();
+        const list = proxyData?.data || [];
+        user = list.find((u) => u.name.toLowerCase() === clean.toLowerCase()) || null;
+      }
+    } catch (_) {}
+  }
+
+  if (!user) {
+    return {
+      userId: null,
+      username: clean,
+      displayName: clean,
+      hasVerifiedBadge: false,
+      avatarUrl: ""
+    };
+  }
+
+  // Always check full user details if hasVerifiedBadge wasn't included
+  let verified = Boolean(user.hasVerifiedBadge);
+  let displayName = user.displayName || user.name;
+  if (user.id && user.hasVerifiedBadge === undefined) {
+    try {
+      const detailRes = await fetch(`https://users.roproxy.com/v1/users/${user.id}`);
+      if (detailRes.ok) {
+        const detail = await detailRes.json();
+        verified = Boolean(detail.hasVerifiedBadge);
+        displayName = detail.displayName || displayName;
+      }
+    } catch (_) {}
+  }
+
+  let avatarUrl = "";
+  try {
+    const thumbRes = await fetch(
+      `https://thumbnails.roproxy.com/v1/users/avatar-headshot?userIds=${user.id}&size=150x150&format=Png&isCircular=false`
+    );
+    if (thumbRes.ok) {
+      const thumbData = await thumbRes.json();
+      avatarUrl = thumbData?.data?.[0]?.imageUrl || "";
+    }
+  } catch (_) {}
+
+  return {
+    userId: user.id,
+    username: user.name,
+    displayName,
+    hasVerifiedBadge: verified,
+    avatarUrl
+  };
+}
+
+function initRatings() {
+  const grid = document.getElementById("ratingGrid");
+  const toggleBtn = document.getElementById("toggleRatingFormBtn");
+  const closeBtn = document.getElementById("closeRatingFormBtn");
+  const adminTrigger = document.getElementById("ratingAdminTrigger");
+  const formWrap = document.getElementById("ratingFormWrap");
+  const form = document.getElementById("ratingForm");
+  const starPicker = document.getElementById("ratingStarPicker");
+  const statusEl = document.getElementById("ratingFormStatus");
+  const heroStat = document.getElementById("heroRatingStat");
+  const avgBig = document.getElementById("ratingAvgBig");
+  const countLabel = document.getElementById("ratingCountLabel");
+
+  let isAdminUnlocked = false;
+
+  function getHiddenUsers() {
+    try {
+      const raw = localStorage.getItem("appdod_hidden_reviews");
+      return raw ? JSON.parse(raw) : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function getSavedReviews() {
+    const hidden = getHiddenUsers();
+    try {
+      const raw = localStorage.getItem("appdod_client_reviews");
+      const local = raw ? JSON.parse(raw) : [];
+      return [...VERIFIED_REVIEWS, ...(Array.isArray(local) ? local : [])].filter(
+        (r) => !hidden.includes(r.username.toLowerCase())
+      );
+    } catch (_) {
+      return VERIFIED_REVIEWS.filter((r) => !hidden.includes(r.username.toLowerCase()));
+    }
+  }
+
+  function deleteReviewByUsername(username) {
+    const lower = username.toLowerCase();
+    try {
+      const raw = localStorage.getItem("appdod_client_reviews");
+      const local = raw ? JSON.parse(raw) : [];
+      const filtered = local.filter((r) => r.username.toLowerCase() !== lower);
+      localStorage.setItem("appdod_client_reviews", JSON.stringify(filtered));
+    } catch (_) {}
+
+    if (VERIFIED_REVIEWS.some((r) => r.username.toLowerCase() === lower)) {
+      const hidden = getHiddenUsers();
+      if (!hidden.includes(lower)) {
+        hidden.push(lower);
+        localStorage.setItem("appdod_hidden_reviews", JSON.stringify(hidden));
+      }
+    }
+  }
+
+  function updateHeroAvg() {
+    const list = getSavedReviews();
+    const total = list.length;
+    const avg = total
+      ? (list.reduce((sum, r) => sum + Number(r.stars || 5), 0) / total).toFixed(1)
+      : "5.0";
+    if (heroStat) heroStat.textContent = `${avg} ★`;
+    if (avgBig) avgBig.textContent = avg;
+    if (countLabel) countLabel.textContent = `${total} ULASAN`;
+    return { list, total, avg };
+  }
+
+  if (!grid) {
+    updateHeroAvg();
+    return;
+  }
+
+  let selectedStars = 5;
+
+  function renderReviews() {
+    const { list, total } = updateHeroAvg();
+
+    if (!total) {
+      grid.innerHTML = `<div class="rating-empty">Belum ada ulasan klien yang ditampilkan. Klik <strong>Beri Rating (Klien)</strong> jika Anda memiliki kode akses klien.</div>`;
+      return;
+    }
+
+    grid.innerHTML = list
+      .map((r) => {
+        const stars = "&#9733;".repeat(Math.max(1, Math.min(5, Number(r.stars || 5))));
+        const verified = r.hasVerifiedBadge ? ROBLOX_VERIFIED_SVG : "";
+        const initials = (r.displayName || r.username || "?").slice(0, 2).toUpperCase();
+        const avatar = r.avatarUrl
+          ? `<img class="rating-avatar" src="${r.avatarUrl}" alt="${r.username}" loading="lazy" />`
+          : `<div class="rating-avatar rating-avatar-fallback mono">${initials}</div>`;
+        const profileUrl = r.userId
+          ? `https://www.roblox.com/users/${r.userId}/profile`
+          : `https://www.roblox.com/search/users?keyword=${encodeURIComponent(r.username)}`;
+        const delBtn = isAdminUnlocked
+          ? `<button type="button" class="rating-delete-btn" data-del-user="${r.username}" title="Hapus rating ini" aria-label="Hapus rating ${r.username}">&times;</button>`
+          : "";
+        return `
+          <article class="rating-card">
+            <div class="rating-card-top">
+              <div class="rating-user-left">
+                ${avatar}
+                <div class="rating-user-meta">
+                  <a href="${profileUrl}" target="_blank" rel="noopener noreferrer" class="rating-user-row">
+                    <span>${r.displayName || r.username}</span>
+                    ${verified}
+                  </a>
+                  <span class="rating-handle mono">@${r.username}</span>
+                </div>
+              </div>
+              <span class="rating-stars" aria-label="${r.stars} dari 5 bintang">${stars}</span>
+              ${delBtn}
+            </div>
+            <p class="rating-comment">${r.comment}</p>
+          </article>
+        `;
+      })
+      .join("");
+
+    if (isAdminUnlocked) {
+      grid.querySelectorAll(".rating-delete-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetUser = btn.dataset.delUser;
+          if (targetUser) {
+            deleteReviewByUsername(targetUser);
+            renderReviews();
+          }
+        });
+      });
+    }
+  }
+
+  function toggleAdminMode() {
+    if (isAdminUnlocked) {
+      isAdminUnlocked = false;
+      renderReviews();
+      return;
+    }
+    const pass = window.prompt("Masukkan Kode Admin untuk menghapus rating:");
+    if (pass === ADMIN_DELETE_CODE) {
+      isAdminUnlocked = true;
+      renderReviews();
+    } else if (pass !== null) {
+      window.alert("Kode Admin salah.");
+    }
+  }
+
+  // Hidden trigger 1: Ctrl + Shift + A
+  window.addEventListener("keydown", (e) => {
+    if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "a") {
+      e.preventDefault();
+      toggleAdminMode();
+    }
+  });
+
+  // Hidden trigger 2: Tap/click "// 04 — RATING" 5 times
+  if (adminTrigger) {
+    let taps = 0;
+    let tapTimer = null;
+    adminTrigger.addEventListener("click", () => {
+      taps += 1;
+      clearTimeout(tapTimer);
+      tapTimer = setTimeout(() => {
+        taps = 0;
+      }, 1500);
+      if (taps >= 5) {
+        taps = 0;
+        toggleAdminMode();
+      }
+    });
+  }
+
+  if (toggleBtn && formWrap) {
+    toggleBtn.addEventListener("click", () => {
+      formWrap.hidden = !formWrap.hidden;
+    });
+  }
+
+  if (closeBtn && formWrap) {
+    closeBtn.addEventListener("click", () => {
+      formWrap.hidden = true;
+    });
+  }
+
+  if (starPicker) {
+    const btns = starPicker.querySelectorAll(".star-pick");
+    btns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        selectedStars = Number(btn.dataset.star);
+        btns.forEach((b) => {
+          b.classList.toggle("active", Number(b.dataset.star) <= selectedStars);
+        });
+      });
+    });
+  }
+
+  if (form) {
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const username = document.getElementById("ratingUsernameInput")?.value.trim() || "";
+      const code = document.getElementById("ratingAccessCodeInput")?.value.trim() || "";
+      const comment = document.getElementById("ratingCommentInput")?.value.trim() || "";
+
+      if (!username || !code || !comment) {
+        statusEl.className = "rating-form-status is-error";
+        statusEl.textContent = "Lengkapi semua kolom terlebih dahulu.";
+        return;
+      }
+
+      if (!CLIENT_ACCESS_CODES.includes(code)) {
+        statusEl.className = "rating-form-status is-error";
+        statusEl.textContent = "Kode akses tidak valid. Hanya klien terdaftar yang dapat memberi rating.";
+        return;
+      }
+
+      const cleanLower = username.replace(/^@/, "").toLowerCase();
+      if (
+        ALLOWED_ROBLOX_USERNAMES.length > 0 &&
+        !ALLOWED_ROBLOX_USERNAMES.map((u) => u.toLowerCase()).includes(cleanLower)
+      ) {
+        statusEl.className = "rating-form-status is-error";
+        statusEl.textContent = "Username Roblox ini tidak ada di daftar klien yang diizinkan.";
+        return;
+      }
+
+      const existing = getSavedReviews();
+      if (existing.some((r) => r.username.toLowerCase() === cleanLower)) {
+        statusEl.className = "rating-form-status is-error";
+        statusEl.textContent = "Username Roblox ini sudah pernah mengirim rating.";
+        return;
+      }
+
+      statusEl.className = "rating-form-status";
+      statusEl.textContent = "Memverifikasi akun Roblox...";
+
+      try {
+        const profile = await fetchRobloxProfile(username);
+        const newReview = {
+          ...profile,
+          stars: selectedStars,
+          comment
+        };
+        const raw = localStorage.getItem("appdod_client_reviews");
+        const local = raw ? JSON.parse(raw) : [];
+        local.unshift(newReview);
+        localStorage.setItem("appdod_client_reviews", JSON.stringify(local));
+
+        form.reset();
+        statusEl.className = "rating-form-status is-success";
+        statusEl.textContent = "Rating berhasil diverifikasi & ditambahkan!";
+        renderReviews();
+      } catch (err) {
+        statusEl.className = "rating-form-status is-error";
+        statusEl.textContent = err.message || "Gagal memverifikasi username Roblox.";
+      }
+    });
+  }
+
+  async function refreshMissingProfiles() {
+    try {
+      const raw = localStorage.getItem("appdod_client_reviews");
+      const local = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(local) || !local.length) return;
+      let changed = false;
+      for (let i = 0; i < local.length; i++) {
+        if (!local[i].userId || !local[i].avatarUrl) {
+          const fresh = await fetchRobloxProfile(local[i].username);
+          if (fresh.userId) {
+            local[i] = { ...local[i], ...fresh };
+            changed = true;
+          }
+        }
+      }
+      if (changed) {
+        localStorage.setItem("appdod_client_reviews", JSON.stringify(local));
+        renderReviews();
+      }
+    } catch (_) {}
+  }
+
+  renderReviews();
+  refreshMissingProfiles();
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   initPreloader();
   initMobileNav();
   initHeroGrid();
+  initLanyardCards();
   initLanguageToggle();
   initTypewriter();
   initProjectsMesh();
@@ -1464,5 +2269,6 @@ document.addEventListener("DOMContentLoaded", () => {
   initSoundFX();
   initInteractive3D();
   initSupportLogoFloat();
+  initRatings();
   initAnimations();
 });
