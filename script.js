@@ -2253,22 +2253,39 @@ function initRatings() {
 
         if (RATING_API_URL) {
           statusEl.textContent = "Menyimpan rating ke database...";
-          const saveRes = await fetch(RATING_API_URL, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({
-              ...newReview,
-              code
-            })
-          });
-          if (saveRes.ok) {
-            const saveJson = await saveRes.json();
-            if (saveJson && saveJson.ok === false) {
-              throw new Error(saveJson.error || "Gagal menyimpan rating.");
+          const payload = JSON.stringify({ ...newReview, code });
+          let savedOk = false;
+          try {
+            const saveRes = await fetch(RATING_API_URL, {
+              method: "POST",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: payload
+            });
+            if (saveRes.ok) {
+              const saveJson = await saveRes.json();
+              if (saveJson && saveJson.ok === false) {
+                throw new Error(saveJson.error || "Gagal menyimpan rating.");
+              }
+              savedOk = true;
             }
+          } catch (postErr) {
+            // If error is a real validation error from Apps Script, rethrow it
+            if (postErr && postErr.message && !/fetch|network|cors/i.test(postErr.message)) {
+              throw postErr;
+            }
+            // Fallback with no-cors for Brave / Apps Script 302 redirect
+            await fetch(RATING_API_URL, {
+              method: "POST",
+              mode: "no-cors",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: payload
+            });
+            savedOk = true;
           }
-          cloudReviews.unshift(newReview);
-          cloudLoaded = true;
+          if (savedOk) {
+            cloudReviews.unshift(newReview);
+            cloudLoaded = true;
+          }
         } else {
           const raw = localStorage.getItem("appdod_client_reviews");
           const local = raw ? JSON.parse(raw) : [];
