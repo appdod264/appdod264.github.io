@@ -1607,6 +1607,7 @@ function drawPatternStrap(canvas, ax, ay, mx, my, cx, cy, baseColor, edgeColor, 
 }
 
 function initLanyardCards() {
+  if (window.innerWidth <= 980) return;
   const stage = document.getElementById("lanyardStage");
   const unitFront = document.getElementById("lanyardUnitFront");
   const unitBack = document.getElementById("lanyardUnitBack");
@@ -1877,10 +1878,11 @@ function initLanyardCards() {
 }
 
 // Verified Client Ratings (Allowlist + Access Code + Live Roblox Avatar & Verified Badge)
+const RATING_API_URL = "https://script.google.com/macros/s/AKfycbxfrrJoEkEkRuNfnKIk_XMMd57zJET6lMNQkAmW53VeRky3UBr4qf-Teo8H3DMDhNk/exec";
 const CLIENT_ACCESS_CODES = ["264"];
 const ADMIN_DELETE_CODE = "264-ADMIN"; // Hanya kamu yang tahu kode ini untuk menghapus rating
 const ALLOWED_ROBLOX_USERNAMES = []; // Kosongkan untuk cek kode akses saja, atau isi ["username1", "username2"] untuk kunci ke username tertentu
-const VERIFIED_REVIEWS = []; // Tambahkan ulasan permanen di sini agar tampil ke semua pengunjung
+const VERIFIED_REVIEWS = []; // Opsional tambahan ulasan statis
 
 const ROBLOX_VERIFIED_SVG = `<svg class="roblox-verified-icon" viewBox="0 0 24 24" aria-label="Verified on Roblox" title="Verified on Roblox"><rect x="2" y="2" width="20" height="20" rx="5.5" fill="#0066FF"/><path d="M7.8 12.2L10.6 15L16.4 9.2" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`;
 
@@ -1986,6 +1988,8 @@ function initRatings() {
   const countLabel = document.getElementById("ratingCountLabel");
 
   let isAdminUnlocked = false;
+  let cloudReviews = [];
+  let cloudLoaded = false;
 
   function getHiddenUsers() {
     try {
@@ -1998,25 +2002,58 @@ function initRatings() {
 
   function getSavedReviews() {
     const hidden = getHiddenUsers();
+    const base = cloudLoaded ? cloudReviews : [];
     try {
       const raw = localStorage.getItem("appdod_client_reviews");
-      const local = raw ? JSON.parse(raw) : [];
-      return [...VERIFIED_REVIEWS, ...(Array.isArray(local) ? local : [])].filter(
-        (r) => !hidden.includes(r.username.toLowerCase())
+      const local = cloudLoaded ? [] : (raw ? JSON.parse(raw) : []);
+      return [...base, ...VERIFIED_REVIEWS, ...(Array.isArray(local) ? local : [])].filter(
+        (r) => !hidden.includes(String(r.username || "").toLowerCase())
       );
     } catch (_) {
-      return VERIFIED_REVIEWS.filter((r) => !hidden.includes(r.username.toLowerCase()));
+      return [...base, ...VERIFIED_REVIEWS].filter(
+        (r) => !hidden.includes(String(r.username || "").toLowerCase())
+      );
     }
   }
 
-  function deleteReviewByUsername(username) {
+  async function loadReviewsFromCloud() {
+    if (!RATING_API_URL) return;
+    try {
+      const res = await fetch(RATING_API_URL);
+      if (!res.ok) return;
+      const data = await res.json();
+      if (Array.isArray(data)) {
+        cloudReviews = data;
+        cloudLoaded = true;
+        renderReviews();
+        refreshMissingProfiles();
+      }
+    } catch (_) {}
+  }
+
+  async function deleteReviewByUsername(username) {
     const lower = username.toLowerCase();
+    cloudReviews = cloudReviews.filter((r) => String(r.username || "").toLowerCase() !== lower);
     try {
       const raw = localStorage.getItem("appdod_client_reviews");
       const local = raw ? JSON.parse(raw) : [];
       const filtered = local.filter((r) => r.username.toLowerCase() !== lower);
       localStorage.setItem("appdod_client_reviews", JSON.stringify(filtered));
     } catch (_) {}
+
+    if (RATING_API_URL) {
+      try {
+        await fetch(RATING_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "delete",
+            adminCode: ADMIN_DELETE_CODE,
+            username
+          })
+        });
+      } catch (_) {}
+    }
 
     if (VERIFIED_REVIEWS.some((r) => r.username.toLowerCase() === lower)) {
       const hidden = getHiddenUsers();
@@ -2213,14 +2250,35 @@ function initRatings() {
           stars: selectedStars,
           comment
         };
-        const raw = localStorage.getItem("appdod_client_reviews");
-        const local = raw ? JSON.parse(raw) : [];
-        local.unshift(newReview);
-        localStorage.setItem("appdod_client_reviews", JSON.stringify(local));
+
+        if (RATING_API_URL) {
+          statusEl.textContent = "Menyimpan rating ke database...";
+          const saveRes = await fetch(RATING_API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              ...newReview,
+              code
+            })
+          });
+          if (saveRes.ok) {
+            const saveJson = await saveRes.json();
+            if (saveJson && saveJson.ok === false) {
+              throw new Error(saveJson.error || "Gagal menyimpan rating.");
+            }
+          }
+          cloudReviews.unshift(newReview);
+          cloudLoaded = true;
+        } else {
+          const raw = localStorage.getItem("appdod_client_reviews");
+          const local = raw ? JSON.parse(raw) : [];
+          local.unshift(newReview);
+          localStorage.setItem("appdod_client_reviews", JSON.stringify(local));
+        }
 
         form.reset();
         statusEl.className = "rating-form-status is-success";
-        statusEl.textContent = "Rating berhasil diverifikasi & ditambahkan!";
+        statusEl.textContent = "Rating berhasil diverifikasi & tersimpan!";
         renderReviews();
       } catch (err) {
         statusEl.className = "rating-form-status is-error";
@@ -2231,28 +2289,32 @@ function initRatings() {
 
   async function refreshMissingProfiles() {
     try {
-      const raw = localStorage.getItem("appdod_client_reviews");
-      const local = raw ? JSON.parse(raw) : [];
-      if (!Array.isArray(local) || !local.length) return;
+      const list = cloudLoaded ? cloudReviews : (() => {
+        const raw = localStorage.getItem("appdod_client_reviews");
+        return raw ? JSON.parse(raw) : [];
+      })();
+      if (!Array.isArray(list) || !list.length) return;
       let changed = false;
-      for (let i = 0; i < local.length; i++) {
-        if (!local[i].userId || !local[i].avatarUrl) {
-          const fresh = await fetchRobloxProfile(local[i].username);
+      for (let i = 0; i < list.length; i++) {
+        if (!list[i].userId || !list[i].avatarUrl) {
+          const fresh = await fetchRobloxProfile(list[i].username);
           if (fresh.userId) {
-            local[i] = { ...local[i], ...fresh };
+            list[i] = { ...list[i], ...fresh };
             changed = true;
           }
         }
       }
       if (changed) {
-        localStorage.setItem("appdod_client_reviews", JSON.stringify(local));
+        if (!cloudLoaded) {
+          localStorage.setItem("appdod_client_reviews", JSON.stringify(list));
+        }
         renderReviews();
       }
     } catch (_) {}
   }
 
   renderReviews();
-  refreshMissingProfiles();
+  loadReviewsFromCloud();
 }
 
 document.addEventListener("DOMContentLoaded", () => {

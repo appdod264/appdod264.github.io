@@ -2749,12 +2749,7 @@ a {
   }
 
   .lanyard-stage {
-    height: 400px;
-  }
-
-  .lanyard-card {
-    width: 205px;
-    height: 294px;
+    display: none;
   }
 
   .about-top,
