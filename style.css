@@ -140,58 +140,120 @@ a {
 .tilt-reset {
   transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease !important;
 }
+/* Preloader — Annnimate Block-Wipe & Curtain Lift */
 .preloader {
   position: fixed;
   inset: 0;
   z-index: 9999;
-  background: var(--bg-dark);
+  background: #09090b;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: opacity 0.45s ease, visibility 0.45s ease;
+  overflow: hidden;
+  transition: transform 1.15s cubic-bezier(0.77, 0, 0.175, 1), visibility 1.15s ease;
 }
 
 .preloader.is-done {
-  opacity: 0;
+  transform: translateY(-102%);
   visibility: hidden;
   pointer-events: none;
 }
 
-.preloader-inner {
-  width: min(320px, 82vw);
+.preloader-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(circle at center, #000 20%, transparent 80%);
+}
+
+.preloader-center {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
 }
 
 .preloader-brand {
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-size: 1.35rem;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  margin-bottom: 18px;
+  gap: 14px;
+  font-size: clamp(2.1rem, 5vw, 3.2rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
 }
 
-.preloader-bar-wrap {
-  width: 100%;
-  height: 3px;
-  background: var(--border-dark);
+.preloader-wordmark {
+  position: relative;
+  display: inline-block;
   overflow: hidden;
-  margin-bottom: 10px;
+  padding-right: 4px;
 }
 
-.preloader-bar {
-  width: 0%;
-  height: 100%;
+.preloader-wipe {
+  position: absolute;
+  inset: 0;
   background: var(--accent);
-  transition: width 0.12s linear;
+  transform: translateX(-101%);
+  animation: preloaderWipeBlock 1.65s cubic-bezier(0.77, 0, 0.175, 1) 0.25s forwards;
 }
 
-.preloader-meta {
-  display: flex;
-  justify-content: space-between;
-  font-size: 0.72rem;
+@keyframes preloaderWipeBlock {
+  0% { transform: translateX(-101%); }
+  45% { transform: translateX(0%); }
+  55% { transform: translateX(0%); }
+  100% { transform: translateX(102%); }
+}
+
+.preloader-role {
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
   color: var(--text-light-muted);
-  letter-spacing: 0.06em;
+  opacity: 0;
+  transform: translateY(8px);
+  animation: preloaderRoleIn 0.5s ease 0.35s forwards;
+}
+
+@keyframes preloaderRoleIn {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.preloader-counter-wrap {
+  position: absolute;
+  right: clamp(24px, 5vw, 56px);
+  bottom: clamp(20px, 4vw, 44px);
+  z-index: 2;
+}
+
+.preloader-counter {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: clamp(3.4rem, 9vw, 6.5rem);
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  color: rgba(255, 255, 255, 0.14);
+  transition: color 0.2s ease;
+}
+
+.preloader.is-ready .preloader-counter {
+  color: var(--accent);
+}
+
+.preloader-curtain-edge {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: linear-gradient(90deg, transparent 0%, var(--accent) 50%, transparent 100%);
 }
 
 /* Utility Strip */
@@ -1476,6 +1538,7 @@ a {
 }
 
 .support-banner-wrap {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1485,24 +1548,30 @@ a {
   transition: opacity 0.25s ease, transform 0.25s ease;
 }
 
+.support-lightning-canvas {
+  position: absolute;
+  inset: -44px -60px;
+  width: calc(100% + 120px);
+  height: calc(100% + 88px);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.support-banner-wrap.has-flash .support-banner-img {
+  filter: brightness(0) invert(1) drop-shadow(0 0 14px rgba(103, 232, 249, 0.5));
+}
+
 .support-banner-wrap:hover {
   opacity: 1;
   transform: scale(1.02);
 }
 
 .support-banner-img {
-  max-height: 118px;
+  max-height: 124px;
   width: auto;
-  max-width: 74vw;
+  max-width: 92vw;
   object-fit: contain;
   filter: brightness(0) invert(1);
-}
-
-.support-plc-logo {
-  height: 88px;
-  width: auto;
-  flex-shrink: 0;
-  margin-left: -12px;
 }
 
 @media (max-width: 768px) {
@@ -1515,9 +1584,9 @@ a {
     max-width: 90vw;
   }
 
-  .support-plc-logo {
+  .support-plc-img {
     margin-left: 0;
-    height: 70px;
+    height: 96px;
   }
 }
 

@@ -431,28 +431,27 @@ function initLanguageToggle() {
   });
 }
 
-// Preloader
+// Preloader — Kinetic Counter & Curtain Lift
 function initPreloader() {
   const preloader = document.getElementById("preloader");
-  const bar = document.getElementById("preloaderBar");
   const count = document.getElementById("preloaderCount");
-  let progress = 0;
+  if (!preloader || !count) return;
 
+  let progress = 0;
   const timer = setInterval(() => {
-    progress += Math.floor(Math.random() * 18) + 12;
+    progress += Math.floor(Math.random() * 3) + 2;
     if (progress >= 100) {
       progress = 100;
       clearInterval(timer);
-      bar.style.width = "100%";
-      count.textContent = "100%";
+      count.textContent = "100";
+      preloader.classList.add("is-ready");
       setTimeout(() => {
         preloader.classList.add("is-done");
-      }, 220);
+      }, 700);
     } else {
-      bar.style.width = `${progress}%`;
-      count.textContent = `${String(progress).padStart(3, "0")}%`;
+      count.textContent = String(progress).padStart(2, "0");
     }
-  }, 55);
+  }, 75);
 }
 
 // Mobile Menu
@@ -1357,6 +1356,148 @@ function initGamesSlider() {
   layoutStack();
 }
 
+// Realistic Fractal Lightning Arcs Around Partner Logos on Hover
+function initSupportLightning() {
+  const wrap = document.getElementById("supportBannerWrap");
+  const canvas = document.getElementById("supportLightningCanvas");
+  if (!wrap || !canvas) return;
+
+  const ctx = canvas.getContext("2d");
+  let w = 0;
+  let h = 0;
+  let hovering = false;
+  let mouseX = 0;
+  let mouseY = 0;
+  let bolts = [];
+  let rafId = null;
+  let lastSpawn = 0;
+
+  function resize() {
+    w = canvas.clientWidth;
+    h = canvas.clientHeight;
+    canvas.width = w;
+    canvas.height = h;
+  }
+
+  function buildSegments(x1, y1, x2, y2, displace, depth, out) {
+    if (depth === 0) {
+      out.push({ x1, y1, x2, y2 });
+      return;
+    }
+    const mx = (x1 + x2) * 0.5 + (Math.random() - 0.5) * displace;
+    const my = (y1 + y2) * 0.5 + (Math.random() - 0.5) * displace;
+    buildSegments(x1, y1, mx, my, displace * 0.54, depth - 1, out);
+    buildSegments(mx, my, x2, y2, displace * 0.54, depth - 1, out);
+
+    // Natural secondary fork branch
+    if (depth >= 2 && Math.random() < 0.24) {
+      const angle = Math.atan2(y2 - y1, x2 - x1) + (Math.random() - 0.5) * 1.1;
+      const len = Math.hypot(x2 - x1, y2 - y1) * (0.45 + Math.random() * 0.4);
+      const bx = mx + Math.cos(angle) * len;
+      const by = my + Math.sin(angle) * len;
+      buildSegments(mx, my, bx, by, displace * 0.4, depth - 2, out);
+    }
+  }
+
+  function spawnBolt() {
+    if (!w || !h) return;
+    const padX = 60;
+    const padY = 44;
+    const startX = mouseX + (Math.random() - 0.5) * 34;
+    const startY = mouseY + (Math.random() - 0.5) * 24;
+
+    const angle = Math.random() * Math.PI * 2;
+    const reach = 75 + Math.random() * 140;
+    const endX = Math.max(padX * 0.3, Math.min(w - padX * 0.3, startX + Math.cos(angle) * reach));
+    const endY = Math.max(padY * 0.3, Math.min(h - padY * 0.3, startY + Math.sin(angle) * reach * 0.65));
+
+    const segs = [];
+    buildSegments(startX, startY, endX, endY, 34, 4, segs);
+
+    bolts.push({
+      segs,
+      life: 1,
+      decay: 0.075 + Math.random() * 0.055
+    });
+
+    wrap.classList.add("has-flash");
+    setTimeout(() => {
+      if (!bolts.length) wrap.classList.remove("has-flash");
+    }, 90);
+  }
+
+  function render(now) {
+    ctx.clearRect(0, 0, w, h);
+    ctx.globalCompositeOperation = "lighter";
+
+    if (hovering && now - lastSpawn > 85 + Math.random() * 90) {
+      lastSpawn = now;
+      spawnBolt();
+      if (Math.random() < 0.4) spawnBolt();
+    }
+
+    for (let i = bolts.length - 1; i >= 0; i--) {
+      const b = bolts[i];
+      const a = b.life;
+
+      // Pass 1: Wide plasma glow
+      ctx.beginPath();
+      for (const s of b.segs) {
+        ctx.moveTo(s.x1, s.y1);
+        ctx.lineTo(s.x2, s.y2);
+      }
+      ctx.strokeStyle = `rgba(34, 211, 238, ${(a * 0.22).toFixed(3)})`;
+      ctx.lineWidth = 6;
+      ctx.lineCap = "round";
+      ctx.stroke();
+
+      // Pass 2: Electric cyan arc
+      ctx.strokeStyle = `rgba(125, 243, 255, ${(a * 0.65).toFixed(3)})`;
+      ctx.lineWidth = 2.1;
+      ctx.stroke();
+
+      // Pass 3: Razor-thin white core
+      ctx.strokeStyle = `rgba(255, 255, 255, ${(a * 0.95).toFixed(3)})`;
+      ctx.lineWidth = 0.85;
+      ctx.stroke();
+
+      b.life -= b.decay;
+      if (b.life <= 0) bolts.splice(i, 1);
+    }
+
+    ctx.globalCompositeOperation = "source-over";
+
+    if (hovering || bolts.length > 0) {
+      rafId = requestAnimationFrame(render);
+    } else {
+      wrap.classList.remove("has-flash");
+      rafId = null;
+    }
+  }
+
+  wrap.addEventListener("mouseenter", (e) => {
+    resize();
+    hovering = true;
+    const rect = canvas.getBoundingClientRect();
+    mouseX = e.clientX - rect.left;
+    mouseY = e.clientY - rect.top;
+    spawnBolt();
+    if (!rafId) rafId = requestAnimationFrame(render);
+  });
+
+  wrap.addEventListener("mousemove", (e) => {
+    const rect = canvas.getBoundingClientRect();
+    mouseX = e.clientX - rect.left;
+    mouseY = e.clientY - rect.top;
+  });
+
+  wrap.addEventListener("mouseleave", () => {
+    hovering = false;
+  });
+
+  window.addEventListener("resize", resize);
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   initPreloader();
   initMobileNav();
@@ -1369,5 +1510,6 @@ document.addEventListener("DOMContentLoaded", () => {
   initGamesSlider();
   initSoundFX();
   initInteractive3D();
+  initSupportLightning();
   initAnimations();
 });
