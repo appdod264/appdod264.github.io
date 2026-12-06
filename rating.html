@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Client Ratings — appdod.</title>
+  <meta name="description" content="Halaman Rating & Ulasan Klien Terverifikasi untuk Appdod — Roblox Map Builder & Environment Designer." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=104" />
+</head>
+<body class="rating-standalone-body">
+  <header class="navbar rating-navbar">
+    <div class="container nav-inner">
+      <a href="index.html" class="brand">
+        <svg class="brand-logo" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <circle cx="18" cy="18" r="14" stroke="#22D3EE" stroke-width="3.5" stroke-dasharray="28 60" stroke-linecap="round"/>
+          <path d="M18 32A14 14 0 0 1 4 18" stroke="#525252" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="18" cy="18" r="4" fill="#22D3EE"/>
+        </svg>
+        <span class="brand-text">appdod.</span>
+        <span class="brand-sub mono">CLIENT RATINGS</span>
+      </a>
+
+      <div class="nav-actions">
+        <a href="index.html" class="btn btn-ghost">&larr; Kembali ke Portofolio</a>
+        <button class="lang-toggle mono" id="langToggle" type="button" aria-label="Switch language" title="Ganti Bahasa (ID / EN)">
+          <span class="lang-flag" id="langFlag" aria-hidden="true"></span>
+          <span id="langCode">ID</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="rating-standalone-main">
+    <section class="rating-section rating-page-section" id="rating">
+      <div class="container">
+        <div class="rating-header">
+          <div>
+            <span class="mono section-tag dark-accent" data-i18n="ratingTag">// VERIFIED CLIENT RATINGS</span>
+            <h1 class="section-title dark-text" data-i18n="ratingTitle">Rating &amp; Ulasan Klien</h1>
+          </div>
+
+          <div class="rating-summary-bar">
+            <div class="rating-score-pill">
+              <strong id="ratingAvgBig">5.0</strong>
+              <span class="rating-stars-static" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</span>
+              <span class="mono rating-count-label" id="ratingCountLabel">0 ULASAN</span>
+            </div>
+            <button class="btn btn-dark" id="toggleRatingFormBtn" type="button" data-i18n="ratingBtnOpen">Beri Rating (Klien)</button>
+          </div>
+        </div>
+
+        <!-- Gated Client Rating Form -->
+        <div class="rating-form-wrap" id="ratingFormWrap" hidden>
+          <form class="rating-form" id="ratingForm" novalidate>
+            <div class="rating-form-head">
+              <div>
+                <h3 data-i18n="ratingFormTitle">Kirim Rating Klien Terverifikasi</h3>
+                <p data-i18n="ratingFormSub">Hanya klien dengan kode akses atau username terdaftar yang dapat mengirim rating.</p>
+              </div>
+              <button type="button" class="rating-form-close mono" id="closeRatingFormBtn" aria-label="Tutup form">&times;</button>
+            </div>
+
+            <div class="rating-form-grid">
+              <label class="rating-field">
+                <span class="mono" data-i18n="ratingFieldUser">USERNAME ROBLOX</span>
+                <input type="text" id="ratingUsernameInput" placeholder="Contoh: Appdod" required autocomplete="off" />
+              </label>
+
+              <label class="rating-field">
+                <span class="mono" data-i18n="ratingFieldCode">KODE AKSES KLIEN</span>
+                <input type="password" id="ratingAccessCodeInput" placeholder="Masukkan kode akses" required autocomplete="off" />
+              </label>
+
+              <label class="rating-field">
+                <span class="mono" data-i18n="ratingFieldProject">PROYEK / MAP</span>
+                <input type="text" id="ratingProjectInput" placeholder="Contoh: Studio Map / Event Booth" required />
+              </label>
+
+              <div class="rating-field">
+                <span class="mono" data-i18n="ratingFieldStars">RATING BINTANG</span>
+                <div class="rating-star-picker" id="ratingStarPicker" role="radiogroup" aria-label="Pilih rating bintang">
+                  <button type="button" class="star-pick active" data-star="1" aria-label="1 bintang">&#9733;</button>
+                  <button type="button" class="star-pick active" data-star="2" aria-label="2 bintang">&#9733;</button>
+                  <button type="button" class="star-pick active" data-star="3" aria-label="3 bintang">&#9733;</button>
+                  <button type="button" class="star-pick active" data-star="4" aria-label="4 bintang">&#9733;</button>
+                  <button type="button" class="star-pick active" data-star="5" aria-label="5 bintang">&#9733;</button>
+                </div>
+              </div>
+            </div>
+
+            <label class="rating-field">
+              <span class="mono" data-i18n="ratingFieldComment">ULASAN SINGKAT</span>
+              <textarea id="ratingCommentInput" rows="3" placeholder="Bagaimana pengalaman kerja sama dan hasil map-nya?" required></textarea>
+            </label>
+
+            <div class="rating-form-actions">
+              <span class="rating-form-status" id="ratingFormStatus" aria-live="polite"></span>
+              <button type="submit" class="btn btn-primary" id="ratingSubmitBtn" data-i18n="ratingSubmit">Verifikasi &amp; Kirim Rating</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="rating-grid" id="ratingGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js?v=104"></script>
+</body>
+</html>
