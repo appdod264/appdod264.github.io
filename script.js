@@ -503,7 +503,7 @@ function setupPerspectiveMarquee(sectionId, gridId, covers) {
               .map(
                 (img, i) => `
                 <div class="hero-grid-tile">
-                  <img src="${safeSrc(img)}" alt="Preview ${i + 1}" loading="lazy" />
+                  <img src="${safeSrc(img)}" alt="Preview ${i + 1}" loading="lazy" decoding="async" />
                 </div>
               `
               )
@@ -514,11 +514,19 @@ function setupPerspectiveMarquee(sectionId, gridId, covers) {
     })
     .join("");
 
+  let parallaxPending = false;
+  let lastPx = 0;
+  let lastPy = 0;
   section.addEventListener("mousemove", (e) => {
     const rect = section.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width - 0.5;
-    const y = (e.clientY - rect.top) / rect.height - 0.5;
-    grid.style.transform = `rotateX(${22 - y * 6}deg) rotateZ(${-6 + x * 4}deg) scale(1.16)`;
+    lastPx = (e.clientX - rect.left) / rect.width - 0.5;
+    lastPy = (e.clientY - rect.top) / rect.height - 0.5;
+    if (parallaxPending) return;
+    parallaxPending = true;
+    requestAnimationFrame(() => {
+      parallaxPending = false;
+      grid.style.transform = `rotateX(${22 - lastPy * 6}deg) rotateZ(${-6 + lastPx * 4}deg) scale(1.16)`;
+    });
   });
 }
 
@@ -582,7 +590,14 @@ function initProjectsMesh() {
   resize();
   window.addEventListener("resize", resize);
 
+  let isVisible = true;
+  let meshRaf = null;
+
   function draw() {
+    if (!isVisible || document.hidden) {
+      meshRaf = null;
+      return;
+    }
     ctx.clearRect(0, 0, width, height);
     const gap = 64;
     offset = (offset + 0.35) % gap;
@@ -605,7 +620,20 @@ function initProjectsMesh() {
       ctx.stroke();
     }
 
-    requestAnimationFrame(draw);
+    meshRaf = requestAnimationFrame(draw);
+  }
+
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        isVisible = entries[0].isIntersecting;
+        if (isVisible && !meshRaf && !document.hidden) {
+          meshRaf = requestAnimationFrame(draw);
+        }
+      },
+      { threshold: 0.02 }
+    );
+    io.observe(section);
   }
 
   draw();
@@ -1778,8 +1806,15 @@ function initLanyardCards() {
     c.el.addEventListener("lostpointercapture", () => releaseCard(c));
   });
 
+  let isStageVisible = true;
+  let lanyardRaf = null;
   let breezeTime = 0;
+
   function step() {
+    if (!isStageVisible || document.hidden) {
+      lanyardRaf = null;
+      return;
+    }
     breezeTime += 0.016;
 
     cards.forEach((c) => {
@@ -1867,10 +1902,24 @@ function initLanyardCards() {
       );
     });
 
-    requestAnimationFrame(step);
+    lanyardRaf = requestAnimationFrame(step);
   }
 
-  requestAnimationFrame(step);
+  const heroSection = document.getElementById("home");
+  if (heroSection && "IntersectionObserver" in window) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        isStageVisible = entries[0].isIntersecting;
+        if (isStageVisible && !lanyardRaf && !document.hidden) {
+          lanyardRaf = requestAnimationFrame(step);
+        }
+      },
+      { threshold: 0.02 }
+    );
+    io.observe(heroSection);
+  }
+
+  lanyardRaf = requestAnimationFrame(step);
 }
 
 // Verified Client Ratings (Allowlist + Access Code + Live Roblox Avatar & Verified Badge)
@@ -1921,6 +1970,19 @@ async function fetchRobloxProfile(username) {
       if (proxyRes.ok) {
         const proxyData = await proxyRes.json();
         const list = proxyData?.data || [];
+        user = list.find((u) => u.name.toLowerCase() === clean.toLowerCase()) || null;
+      }
+    } catch (_) {}
+  }
+
+  // Try 4: Backup via allorigins.win -> users.roblox.com
+  if (!user) {
+    try {
+      const target = `https://users.roblox.com/v1/users/search?keyword=${encodeURIComponent(clean)}&limit=10`;
+      const aoRes = await fetch(`https://api.allorigins.win/raw?url=${encodeURIComponent(target)}`);
+      if (aoRes.ok) {
+        const aoData = await aoRes.json();
+        const list = aoData?.data || [];
         user = list.find((u) => u.name.toLowerCase() === clean.toLowerCase()) || null;
       }
     } catch (_) {}
@@ -2454,6 +2516,7 @@ function initLegoAppdod() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
     const s = unit;
+    let needsMoreFrames = false;
 
     for (let i = 0; i < shards.length; i++) {
       const sh = shards[i];
@@ -2480,6 +2543,16 @@ function initLegoAppdod() {
       sh.x += sh.vx;
       sh.y += sh.vy;
       sh.rot += (targetRot - sh.rot) * 0.16;
+
+      if (
+        Math.abs(sh.vx) > 0.04 ||
+        Math.abs(sh.vy) > 0.04 ||
+        Math.abs(targetX - sh.x) > 0.08 ||
+        Math.abs(targetY - sh.y) > 0.08 ||
+        Math.abs(targetRot - sh.rot) > 0.005
+      ) {
+        needsMoreFrames = true;
+      }
 
       ctx.save();
       ctx.translate(sh.x + s * 0.5, sh.y + s * 0.5);
@@ -2514,32 +2587,55 @@ function initLegoAppdod() {
       ctx.restore();
     }
 
-    rafId = requestAnimationFrame(drawFrame);
+    if (needsMoreFrames || mouseX > -900) {
+      rafId = requestAnimationFrame(drawFrame);
+    } else {
+      rafId = null;
+    }
+  }
+
+  function wakeShards() {
+    if (!rafId) rafId = requestAnimationFrame(drawFrame);
   }
 
   const hero = document.getElementById("home");
   if (hero) {
     hero.addEventListener("mousemove", (e) => {
       const rect = canvas.getBoundingClientRect();
-      mouseX = e.clientX - rect.left;
-      mouseY = e.clientY - rect.top;
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      if (mx >= -80 && mx <= canvas.width + 80 && my >= -80 && my <= canvas.height + 80) {
+        mouseX = mx;
+        mouseY = my;
+        wakeShards();
+      } else if (mouseX > -900) {
+        mouseX = -9999;
+        mouseY = -9999;
+        wakeShards();
+      }
     });
     hero.addEventListener("mouseleave", () => {
-      mouseX = -9999;
-      mouseY = -9999;
+      if (mouseX > -900) {
+        mouseX = -9999;
+        mouseY = -9999;
+        wakeShards();
+      }
     });
   }
 
-  window.addEventListener("resize", buildBricks);
+  window.addEventListener("resize", () => {
+    buildBricks();
+    wakeShards();
+  });
 
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(() => {
       buildBricks();
-      if (!rafId) rafId = requestAnimationFrame(drawFrame);
+      drawFrame();
     });
   } else {
     buildBricks();
-    rafId = requestAnimationFrame(drawFrame);
+    drawFrame();
   }
 }
 
