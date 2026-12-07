@@ -274,6 +274,27 @@ const PROJECTS = [
       "Mount Sawit - Obstacle/Screenshot 2026-12-05 025915.png",
       "Mount Sawit - Obstacle/Screenshot 2026-12-05 030045.png"
     ]
+  },
+  {
+    id: "anmu",
+    title: "ANMU [HORROR]",
+    category: "horror",
+    categoryLabel: "Horror & Concept",
+    tags: ["Atmospheric Horror", "Misty Forest", "2.5M+ Visits"],
+    link: "https://www.roblox.com/share?code=d73dcc45ea0e114fbf7f9f4cfe9eb591&type=ExperienceDetails&stamp=1796449021905",
+    linkLabel: "Kunjungi Map",
+    linkLabelEn: "Visit Map",
+    description:
+      "Lingkungan horor atmosferik di tengah hutan berkabut dengan detail kabin kayu tua, jalur berlumpur, dan pencahayaan realistis yang mencekam.",
+    descriptionEn:
+      "Atmospheric horror environment set in a misty forest featuring an old wooden cabin, muddy trails, and eerie realistic lighting.",
+    images: [
+      "ANMU/Anmu-1.png",
+      "ANMU/Anmu-2.png",
+      "ANMU/Anmu-3.png",
+      "ANMU/Anmu-4.png",
+      "ANMU/Anmu-5.png"
+    ]
   }
 ];
 
@@ -288,12 +309,12 @@ const I18N = {
     navGames: "Games",
     navGamesMobile: "Games (4)",
     navProjects: "Projects",
-    navProjectsMobile: "Projects (16)",
+    navProjectsMobile: "Projects (17)",
     navSocmed: "Sosial Media",
     navRating: "Rating",
     navOrder: "Order Now",
     heroGreeting: "Halo, Saya",
-    heroBtnProjects: "Lihat 16 Proyek",
+    heroBtnProjects: "Lihat 17 Proyek",
     heroRatingLabel: "RATING",
     aboutTag: "// 01 — TENTANG SAYA",
     aboutMeta: "BEKASI, 25 JUNI 2007 · SMK TEKNIK KOMPUTER &amp; JARINGAN (TKJ)",
@@ -342,12 +363,12 @@ const I18N = {
     navGames: "Games",
     navGamesMobile: "Games (4)",
     navProjects: "Projects",
-    navProjectsMobile: "Projects (16)",
+    navProjectsMobile: "Projects (17)",
     navSocmed: "Social Media",
     navRating: "Rating",
     navOrder: "Order Now",
     heroGreeting: "Hi, I'm",
-    heroBtnProjects: "Explore 16 Builds",
+    heroBtnProjects: "Explore 17 Builds",
     heroRatingLabel: "RATING",
     aboutTag: "// 01 — ABOUT ME",
     aboutMeta: "BEKASI, JUNE 25, 2007 · COMPUTER &amp; NETWORK ENGINEERING (TKJ)",
@@ -2379,18 +2400,22 @@ function initRatings() {
       } catch (_) {}
 
       let changed = false;
+      const toSync = [];
       for (let i = 0; i < list.length; i++) {
         const key = String(list[i].username || "").toLowerCase();
-        if (cache[key] && (!list[i].userId || !list[i].avatarUrl)) {
+        const needsCloudFix = !list[i].userId || !list[i].avatarUrl;
+        if (cache[key] && cache[key].userId && needsCloudFix) {
           list[i] = { ...list[i], ...cache[key] };
+          toSync.push(list[i]);
           changed = true;
           continue;
         }
-        if (!list[i].userId || !list[i].avatarUrl || list[i].displayName === list[i].username) {
+        if (needsCloudFix || list[i].displayName === list[i].username) {
           const fresh = await fetchRobloxProfile(list[i].username);
           if (fresh.userId) {
             list[i] = { ...list[i], ...fresh };
             cache[key] = fresh;
+            if (needsCloudFix) toSync.push(list[i]);
             changed = true;
           }
           await new Promise((res) => setTimeout(res, 280));
@@ -2404,6 +2429,26 @@ function initRatings() {
           localStorage.setItem("appdod_client_reviews", JSON.stringify(list));
         }
         renderReviews();
+      }
+      if (cloudLoaded && RATING_API_URL && toSync.length) {
+        for (let j = 0; j < toSync.length; j++) {
+          const item = toSync[j];
+          try {
+            await fetch(RATING_API_URL, {
+              method: "POST",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify({
+                action: "enrich",
+                code: CLIENT_ACCESS_CODES[0],
+                userId: item.userId,
+                username: item.username,
+                displayName: item.displayName,
+                hasVerifiedBadge: Boolean(item.hasVerifiedBadge),
+                avatarUrl: item.avatarUrl || ""
+              })
+            });
+          } catch (_) {}
+        }
       }
     } catch (_) {}
   }
