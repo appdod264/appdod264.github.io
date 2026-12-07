@@ -656,6 +656,24 @@ a {
   color: var(--accent);
 }
 
+.lego-dod-wrap {
+  position: relative;
+  display: inline-block;
+  vertical-align: baseline;
+}
+
+.lego-dod-measure {
+  visibility: hidden;
+  display: inline-block;
+}
+
+.lego-dod-canvas {
+  position: absolute;
+  top: -30px;
+  left: -1px;
+  pointer-events: none;
+}
+
 .cursor-block {
   display: inline-block;
   width: 0.42em;
@@ -1820,19 +1838,17 @@ a {
   color: #059669;
 }
 
-/* Horizontal Single-Row Strip (Never Stacks Vertically) */
+/* Clean Responsive Grid (Side-by-Side & Wraps Down, Zero Cut-Off) */
 .rating-strip {
-  display: flex;
-  flex-direction: row;
-  gap: 12px;
-  overflow-x: auto;
-  padding-bottom: 6px;
-  scrollbar-width: none;
-  scroll-snap-type: x proximity;
+  position: relative;
+  padding: 4px 0 8px;
 }
 
-.rating-strip::-webkit-scrollbar {
-  display: none;
+.rating-track {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  width: 100%;
 }
 
 .rating-empty {
@@ -1847,8 +1863,7 @@ a {
 }
 
 .rating-card {
-  flex: 0 0 308px;
-  scroll-snap-align: start;
+  position: relative;
   background: var(--surface-light);
   border: 1px solid var(--border-light);
   border-radius: var(--radius-md);
@@ -1953,15 +1968,16 @@ a {
   .rating-compact-row {
     grid-template-columns: 1fr 1fr;
   }
+
+  .rating-track {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 
 @media (max-width: 560px) {
-  .rating-compact-row {
+  .rating-compact-row,
+  .rating-track {
     grid-template-columns: 1fr;
-  }
-
-  .rating-card {
-    flex: 0 0 272px;
   }
 }
 

@@ -1456,23 +1456,6 @@ function initSupportLogoFloat() {
   });
 }
 
-// Build a subtle offscreen fabric weave CanvasPattern once for photographic lanyard texture
-function createFabricPattern(ctx, baseHex, weaveAlpha) {
-  const tile = document.createElement("canvas");
-  tile.width = 8;
-  tile.height = 8;
-  const tctx = tile.getContext("2d");
-  tctx.fillStyle = baseHex;
-  tctx.fillRect(0, 0, 8, 8);
-  tctx.fillStyle = `rgba(255, 255, 255, ${weaveAlpha})`;
-  tctx.fillRect(0, 0, 4, 2);
-  tctx.fillRect(4, 4, 4, 2);
-  tctx.fillStyle = "rgba(0, 0, 0, 0.25)";
-  tctx.fillRect(4, 2, 4, 2);
-  tctx.fillRect(0, 6, 4, 2);
-  return ctx.createPattern(tile, "repeat");
-}
-
 function drawPatternStrap(canvas, ax, ay, mx, my, cx, cy, baseColor, edgeColor, motifColor, accentPiping, printLabel) {
   if (!canvas) return;
   const w = canvas.clientWidth;
@@ -1518,20 +1501,16 @@ function drawPatternStrap(canvas, ax, ay, mx, my, cx, cy, baseColor, edgeColor, 
   ctx.strokeStyle = edgeColor;
   ctx.stroke();
 
-  // Woven fabric pattern body
-  if (!canvas._fabricPattern) {
-    canvas._fabricPattern = createFabricPattern(ctx, baseColor, 0.045);
-  }
+  // Solid base fabric body (moves cleanly with the strap)
   ctx.beginPath();
   ctx.moveTo(p0x, p0y);
   ctx.quadraticCurveTo(p1x, p1y, p2x, p2y);
   ctx.lineWidth = strapWidth - 2;
-  ctx.strokeStyle = canvas._fabricPattern || baseColor;
+  ctx.strokeStyle = baseColor;
   ctx.stroke();
 
-  const totalLen = Math.hypot(p2x - p0x, p2y - p0y);
-  const stepDist = 11;
-  const steps = Math.max(24, Math.min(120, Math.floor(totalLen / stepDist)));
+  // Fewer, cleaner woven ribs (spaced cleanly along the strap)
+  const steps = 32;
   const pts = [];
   for (let i = 0; i <= steps; i++) {
     const t = i / steps;
@@ -1543,6 +1522,23 @@ function drawPatternStrap(canvas, ax, ay, mx, my, cx, cy, baseColor, edgeColor, 
     const dy = 2 * inv * (p1y - p0y) + 2 * t * (p2y - p1y);
     const len = Math.hypot(dx, dy) || 1;
     pts.push({ x, y, tx: dx / len, ty: dy / len, nx: -dy / len, ny: dx / len });
+  }
+
+  // Woven fabric ribs locked to the strap's own curve & direction
+  ctx.lineWidth = 1.4;
+  for (let i = 1; i < steps; i++) {
+    const p = pts[i];
+    const ribHalf = halfW - 3.5;
+    ctx.strokeStyle = i % 2 === 0 ? "rgba(255, 255, 255, 0.045)" : "rgba(0, 0, 0, 0.22)";
+    ctx.beginPath();
+    if (i % 2 === 0) {
+      ctx.moveTo(p.x - p.nx * ribHalf, p.y - p.ny * ribHalf);
+      ctx.lineTo(p.x + p.nx * 1.5, p.y + p.ny * 1.5);
+    } else {
+      ctx.moveTo(p.x - p.nx * 1.5, p.y - p.ny * 1.5);
+      ctx.lineTo(p.x + p.nx * ribHalf, p.y + p.ny * ribHalf);
+    }
+    ctx.stroke();
   }
 
   // Subtle satin sheen along left edge of the strap
@@ -2087,45 +2083,48 @@ function initRatings() {
     const { list, total } = updateHeroAvg();
 
     if (!total) {
+      grid.classList.remove("is-marquee");
       grid.innerHTML = `<div class="rating-empty">Belum ada ulasan klien yang ditampilkan. Klik <strong>Beri Rating (Klien)</strong> jika Anda memiliki kode akses klien.</div>`;
       return;
     }
 
-    grid.innerHTML = list
-      .map((r) => {
-        const stars = "&#9733;".repeat(Math.max(1, Math.min(5, Number(r.stars || 5))));
-        const verified = r.hasVerifiedBadge ? ROBLOX_VERIFIED_SVG : "";
-        const initials = (r.displayName || r.username || "?").slice(0, 2).toUpperCase();
-        const avatar = r.avatarUrl
-          ? `<img class="rating-avatar" src="${r.avatarUrl}" alt="${r.username}" loading="lazy" />`
-          : `<div class="rating-avatar rating-avatar-fallback mono">${initials}</div>`;
-        const profileUrl = r.userId
-          ? `https://www.roblox.com/users/${r.userId}/profile`
-          : `https://www.roblox.com/search/users?keyword=${encodeURIComponent(r.username)}`;
-        const delBtn = isAdminUnlocked
-          ? `<button type="button" class="rating-delete-btn" data-del-user="${r.username}" title="Hapus rating ini" aria-label="Hapus rating ${r.username}">&times;</button>`
-          : "";
-        return `
-          <article class="rating-card">
-            <div class="rating-card-top">
-              <div class="rating-user-left">
-                ${avatar}
-                <div class="rating-user-meta">
-                  <a href="${profileUrl}" target="_blank" rel="noopener noreferrer" class="rating-user-row">
-                    <span>${r.displayName || r.username}</span>
-                    ${verified}
-                  </a>
-                  <span class="rating-handle mono">@${r.username}</span>
-                </div>
+    grid.classList.remove("is-marquee");
+
+    const cardHtml = (r) => {
+      const stars = "&#9733;".repeat(Math.max(1, Math.min(5, Number(r.stars || 5))));
+      const verified = r.hasVerifiedBadge ? ROBLOX_VERIFIED_SVG : "";
+      const initials = (r.displayName || r.username || "?").slice(0, 2).toUpperCase();
+      const avatar = r.avatarUrl
+        ? `<img class="rating-avatar" src="${r.avatarUrl}" alt="${r.username}" loading="lazy" />`
+        : `<div class="rating-avatar rating-avatar-fallback mono">${initials}</div>`;
+      const profileUrl = r.userId
+        ? `https://www.roblox.com/users/${r.userId}/profile`
+        : `https://www.roblox.com/search/users?keyword=${encodeURIComponent(r.username)}`;
+      const delBtn = isAdminUnlocked
+        ? `<button type="button" class="rating-delete-btn" data-del-user="${r.username}" title="Hapus rating ini" aria-label="Hapus rating ${r.username}">&times;</button>`
+        : "";
+      return `
+        <article class="rating-card">
+          <div class="rating-card-top">
+            <div class="rating-user-left">
+              ${avatar}
+              <div class="rating-user-meta">
+                <a href="${profileUrl}" target="_blank" rel="noopener noreferrer" class="rating-user-row">
+                  <span>${r.displayName || r.username}</span>
+                  ${verified}
+                </a>
+                <span class="rating-handle mono">@${r.username}</span>
               </div>
-              <span class="rating-stars" aria-label="${r.stars} dari 5 bintang">${stars}</span>
-              ${delBtn}
             </div>
-            <p class="rating-comment">${r.comment}</p>
-          </article>
-        `;
-      })
-      .join("");
+            <span class="rating-stars" aria-label="${r.stars} dari 5 bintang">${stars}</span>
+            ${delBtn}
+          </div>
+          <p class="rating-comment">${r.comment}</p>
+        </article>
+      `;
+    };
+
+    grid.innerHTML = `<div class="rating-track">${list.map(cardHtml).join("")}</div>`;
 
     if (isAdminUnlocked) {
       grid.querySelectorAll(".rating-delete-btn").forEach((btn) => {
@@ -2311,17 +2310,34 @@ function initRatings() {
         return raw ? JSON.parse(raw) : [];
       })();
       if (!Array.isArray(list) || !list.length) return;
+
+      let cache = {};
+      try {
+        cache = JSON.parse(localStorage.getItem("appdod_roblox_cache") || "{}");
+      } catch (_) {}
+
       let changed = false;
       for (let i = 0; i < list.length; i++) {
-        if (!list[i].userId || !list[i].avatarUrl) {
+        const key = String(list[i].username || "").toLowerCase();
+        if (cache[key] && (!list[i].userId || !list[i].avatarUrl)) {
+          list[i] = { ...list[i], ...cache[key] };
+          changed = true;
+          continue;
+        }
+        if (!list[i].userId || !list[i].avatarUrl || list[i].displayName === list[i].username) {
           const fresh = await fetchRobloxProfile(list[i].username);
           if (fresh.userId) {
             list[i] = { ...list[i], ...fresh };
+            cache[key] = fresh;
             changed = true;
           }
+          await new Promise((res) => setTimeout(res, 280));
         }
       }
       if (changed) {
+        try {
+          localStorage.setItem("appdod_roblox_cache", JSON.stringify(cache));
+        } catch (_) {}
         if (!cloudLoaded) {
           localStorage.setItem("appdod_client_reviews", JSON.stringify(list));
         }
@@ -2334,10 +2350,204 @@ function initRatings() {
   loadReviewsFromCloud();
 }
 
+// Half-Polygon 3D Mesh / Low-Poly Shard Shatter Effect for "dod" in "Appdod"
+function initLegoAppdod() {
+  const wrap = document.getElementById("legoDodWrap");
+  const measure = document.getElementById("legoDodMeasure");
+  const canvas = document.getElementById("legoDodCanvas");
+  if (!wrap || !measure || !canvas) return;
+
+  let shards = [];
+  let padX = 1;
+  let padY = 30;
+  let extraRight = 60;
+  let unit = 6;
+  let mouseX = -9999;
+  let mouseY = -9999;
+  let rafId = null;
+
+  function buildBricks() {
+    const style = window.getComputedStyle(measure);
+    const fontSize = parseFloat(style.fontSize) || 64;
+    const fontFamily = style.fontFamily || "Outfit, sans-serif";
+    const fontWeight = style.fontWeight || "800";
+
+    const w = Math.ceil(measure.offsetWidth);
+    const h = Math.ceil(measure.offsetHeight);
+    if (!w || !h) return;
+
+    unit = Math.max(5, Math.round(fontSize * 0.085));
+    padX = 1;
+    padY = 30;
+    extraRight = Math.round(fontSize * 0.85);
+
+    const cw = w + padX + extraRight;
+    const ch = h + padY * 2;
+    canvas.width = cw;
+    canvas.height = ch;
+    canvas.style.width = `${cw}px`;
+    canvas.style.height = `${ch}px`;
+
+    const off = document.createElement("canvas");
+    off.width = w;
+    off.height = h;
+    const octx = off.getContext("2d");
+    octx.font = `${fontWeight} ${fontSize}px ${fontFamily}`;
+    octx.textBaseline = "alphabetic";
+    octx.fillStyle = "#ffffff";
+    const baselineY = Math.round(h * 0.8);
+    octx.fillText("dod", 0, baselineY);
+
+    const imgData = octx.getImageData(0, 0, w, h).data;
+    shards = [];
+
+    const cols = Math.ceil(w / unit);
+    const rows = Math.ceil(h / unit);
+    const facets = [
+      { fill: "#22d3ee", wire: "rgba(165, 243, 252, 0.55)" },
+      { fill: "#06b6d4", wire: "rgba(103, 232, 249, 0.5)" },
+      { fill: "#0891b2", wire: "rgba(103, 232, 249, 0.45)" },
+      { fill: "#38bdf8", wire: "rgba(224, 242, 254, 0.55)" }
+    ];
+
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const gx = c * unit;
+        const gy = r * unit;
+        const cx = Math.min(w - 1, gx + Math.floor(unit * 0.5));
+        const cy = Math.min(h - 1, gy + Math.floor(unit * 0.5));
+        if (imgData[(cy * w + cx) * 4 + 3] < 105) continue;
+
+        const progress = gx / Math.max(1, w);
+        const seedBase = Math.sin(c * 17.13 + r * 43.29) * 43758.5453;
+        const rBase = seedBase - Math.floor(seedBase);
+
+        // Split each cell into 2 crisp diagonal triangles (3D low-poly mesh facets)
+        for (let tri = 0; tri < 2; tri++) {
+          const seed = Math.sin((c * 2 + tri) * 23.7 + r * 59.3) * 43758.5453;
+          const rand1 = seed - Math.floor(seed);
+          const rand2 = (Math.sin((c + tri) * 37.9 + r * 11.7) * 43758.5453) % 1;
+
+          const isOuter = progress > 0.55;
+          const facet = facets[(tri + Math.floor(rBase * 4)) % facets.length];
+
+          shards.push({
+            tri,
+            bx: padX + gx,
+            by: padY + gy,
+            x: padX + gx,
+            y: padY + gy,
+            vx: 0,
+            vy: 0,
+            rot: 0,
+            hoverRot: (rand1 - 0.5) * 1.4,
+            isWireOnly: isOuter && rand1 > 0.78,
+            facet
+          });
+        }
+      }
+    }
+  }
+
+  function drawFrame() {
+    const ctx = canvas.getContext("2d");
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    const s = unit;
+
+    for (let i = 0; i < shards.length; i++) {
+      const sh = shards[i];
+      let targetX = sh.bx;
+      let targetY = sh.by;
+      let targetRot = 0;
+
+      // Shatter & scatter ONLY when cursor approaches/hovers the word
+      if (mouseX > -900) {
+        const dx = sh.bx - mouseX;
+        const dy = sh.by - mouseY;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 76 && dist > 0.1) {
+          const factor = (76 - dist) / 76;
+          const push = factor * 28;
+          targetX += (dx / dist) * push;
+          targetY += (dy / dist) * push;
+          targetRot = sh.hoverRot * factor;
+        }
+      }
+
+      sh.vx = (sh.vx + (targetX - sh.x) * 0.15) * 0.78;
+      sh.vy = (sh.vy + (targetY - sh.y) * 0.15) * 0.78;
+      sh.x += sh.vx;
+      sh.y += sh.vy;
+      sh.rot += (targetRot - sh.rot) * 0.16;
+
+      ctx.save();
+      ctx.translate(sh.x + s * 0.5, sh.y + s * 0.5);
+      ctx.rotate(sh.rot);
+      const h = s * 0.5;
+
+      ctx.beginPath();
+      if (sh.tri === 0) {
+        ctx.moveTo(-h, -h);
+        ctx.lineTo(h, -h);
+        ctx.lineTo(-h, h);
+      } else {
+        ctx.moveTo(h, -h);
+        ctx.lineTo(h, h);
+        ctx.lineTo(-h, h);
+      }
+      ctx.closePath();
+
+      if (Math.abs(sh.rot) > 0.08 && sh.isWireOnly) {
+        ctx.strokeStyle = sh.facet.wire;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = "#22d3ee";
+        ctx.fill();
+        if (Math.abs(sh.x - sh.bx) > 0.6 || Math.abs(sh.y - sh.by) > 0.6) {
+          ctx.strokeStyle = sh.facet.wire;
+          ctx.lineWidth = 0.6;
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+
+    rafId = requestAnimationFrame(drawFrame);
+  }
+
+  const hero = document.getElementById("home");
+  if (hero) {
+    hero.addEventListener("mousemove", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      mouseX = e.clientX - rect.left;
+      mouseY = e.clientY - rect.top;
+    });
+    hero.addEventListener("mouseleave", () => {
+      mouseX = -9999;
+      mouseY = -9999;
+    });
+  }
+
+  window.addEventListener("resize", buildBricks);
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => {
+      buildBricks();
+      if (!rafId) rafId = requestAnimationFrame(drawFrame);
+    });
+  } else {
+    buildBricks();
+    rafId = requestAnimationFrame(drawFrame);
+  }
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   initPreloader();
   initMobileNav();
   initHeroGrid();
+  initLegoAppdod();
   initLanyardCards();
   initLanguageToggle();
   initTypewriter();
