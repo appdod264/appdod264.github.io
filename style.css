@@ -1648,6 +1648,12 @@ a {
   background: var(--bg-stone);
   color: var(--text-dark);
   padding: 68px 0 98px;
+  overflow: hidden;
+}
+
+.rating-section .container {
+  position: relative;
+  z-index: 2;
 }
 
 .dark-accent {

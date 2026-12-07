@@ -590,10 +590,10 @@ function initTypewriter() {
   }, 1600);
 }
 
-// Animated Diagonal Web / Mesh Background on Projects Section
-function initProjectsMesh() {
-  const canvas = document.getElementById("projectsMeshBg");
-  const section = document.getElementById("projects");
+// Animated Diagonal Web / Mesh Background (Shared for Projects & Rating Sections)
+function initDiagonalMesh(canvasId, sectionId) {
+  const canvas = document.getElementById(canvasId);
+  const section = document.getElementById(sectionId);
   if (!canvas || !section) return;
 
   const ctx = canvas.getContext("2d");
@@ -658,6 +658,11 @@ function initProjectsMesh() {
   }
 
   draw();
+}
+
+function initProjectsMesh() {
+  initDiagonalMesh("projectsMeshBg", "projects");
+  initDiagonalMesh("ratingMeshBg", "rating");
 }
 
 // Projects Curved 3D Fanned Carousel & Filtering
