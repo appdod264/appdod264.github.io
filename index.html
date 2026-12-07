@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=127" />
+  <link rel="stylesheet" href="style.css?v=131" />
 </head>
 <body>
   <!-- Reusable SVG Definitions -->
@@ -633,7 +633,8 @@
             </div>
 
             <div class="rating-compact-bottom">
-              <input type="text" id="ratingCommentInput" placeholder="Tulis ulasan singkat..." required />
+              <input type="text" id="ratingCommentInput" maxlength="250" placeholder="Tulis ulasan singkat (maks. 250 huruf)..." required />
+              <span class="rating-char-count mono" id="ratingCharCount">0/250</span>
               <button type="submit" class="btn btn-primary" id="ratingSubmitBtn" data-i18n="ratingSubmit">Kirim</button>
               <button type="button" class="rating-form-close mono" id="closeRatingFormBtn" aria-label="Tutup form">&times;</button>
             </div>
@@ -821,8 +822,26 @@
     </div>
   </div>
 
+  <!-- Rating Full Review Modal -->
+  <div class="lightbox rating-modal" id="ratingModal" aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="lightbox-backdrop" id="ratingModalBackdrop"></div>
+    <div class="lightbox-dialog rating-modal-dialog">
+      <div class="lightbox-header">
+        <div class="rating-modal-user" id="ratingModalUser"></div>
+        <button class="lightbox-close mono" id="ratingModalClose" aria-label="Close modal">ESC &#10005;</button>
+      </div>
+      <div class="rating-modal-body">
+        <div class="rating-modal-stars" id="ratingModalStars"></div>
+        <p class="rating-modal-comment" id="ratingModalComment"></p>
+      </div>
+      <div class="lightbox-footer rating-modal-footer">
+        <a class="btn btn-secondary rating-modal-profile" id="ratingModalProfile" href="#" target="_blank" rel="noopener noreferrer">Profil Roblox &#8599;</a>
+      </div>
+    </div>
+  </div>
+
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-  <script src="script.js?v=132"></script>
+  <script src="script.js?v=137"></script>
 </body>
 </html>

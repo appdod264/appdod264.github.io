@@ -2082,17 +2082,21 @@ function initRatings() {
   function getSavedReviews() {
     const hidden = getHiddenUsers();
     const base = cloudLoaded ? cloudReviews : [];
+    let merged = [];
     try {
       const raw = localStorage.getItem("appdod_client_reviews");
       const local = cloudLoaded ? [] : (raw ? JSON.parse(raw) : []);
-      return [...base, ...VERIFIED_REVIEWS, ...(Array.isArray(local) ? local : [])].filter(
-        (r) => !hidden.includes(String(r.username || "").toLowerCase())
-      );
+      merged = [...base, ...VERIFIED_REVIEWS, ...(Array.isArray(local) ? local : [])];
     } catch (_) {
-      return [...base, ...VERIFIED_REVIEWS].filter(
-        (r) => !hidden.includes(String(r.username || "").toLowerCase())
-      );
+      merged = [...base, ...VERIFIED_REVIEWS];
     }
+    const seen = new Set();
+    return merged.filter((r) => {
+      const key = String(r.username || "").trim().toLowerCase();
+      if (!key || hidden.includes(key) || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
   }
 
   async function loadReviewsFromCloud() {
@@ -2161,6 +2165,8 @@ function initRatings() {
   }
 
   let selectedStars = 5;
+  let ratingPage = 0;
+  const RATING_PAGE_SIZE = 12;
 
   function renderReviews() {
     const { list, total } = updateHeroAvg();
@@ -2173,18 +2179,25 @@ function initRatings() {
 
     grid.classList.remove("is-marquee");
 
-    const cardHtml = (r) => {
+    const esc = (str) =>
+      String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+
+    const cardHtml = (r, idx) => {
       const stars = "&#9733;".repeat(Math.max(1, Math.min(5, Number(r.stars || 5))));
       const verified = r.hasVerifiedBadge ? ROBLOX_VERIFIED_SVG : "";
       const initials = (r.displayName || r.username || "?").slice(0, 2).toUpperCase();
       const avatar = r.avatarUrl
-        ? `<img class="rating-avatar" src="${r.avatarUrl}" alt="${r.username}" loading="lazy" />`
-        : `<div class="rating-avatar rating-avatar-fallback mono">${initials}</div>`;
+        ? `<img class="rating-avatar" src="${r.avatarUrl}" alt="${esc(r.username)}" loading="lazy" />`
+        : `<div class="rating-avatar rating-avatar-fallback mono">${esc(initials)}</div>`;
       const profileUrl = r.userId
         ? `https://www.roblox.com/users/${r.userId}/profile`
         : `https://www.roblox.com/search/users?keyword=${encodeURIComponent(r.username)}`;
       const delBtn = isAdminUnlocked
-        ? `<button type="button" class="rating-delete-btn" data-del-user="${r.username}" title="Hapus rating ini" aria-label="Hapus rating ${r.username}">&times;</button>`
+        ? `<button type="button" class="rating-delete-btn" data-del-user="${esc(r.username)}" title="Hapus rating ini" aria-label="Hapus rating ${esc(r.username)}">&times;</button>`
         : "";
       return `
         <article class="rating-card">
@@ -2193,21 +2206,160 @@ function initRatings() {
               ${avatar}
               <div class="rating-user-meta">
                 <a href="${profileUrl}" target="_blank" rel="noopener noreferrer" class="rating-user-row">
-                  <span>${r.displayName || r.username}</span>
+                  <span>${esc(r.displayName || r.username)}</span>
                   ${verified}
                 </a>
-                <span class="rating-handle mono">@${r.username}</span>
+                <span class="rating-handle mono">@${esc(r.username)}</span>
               </div>
             </div>
             <span class="rating-stars" aria-label="${r.stars} dari 5 bintang">${stars}</span>
             ${delBtn}
           </div>
-          <p class="rating-comment">${r.comment}</p>
+          <p class="rating-comment" data-review-idx="${idx}">${esc(r.comment)}</p>
         </article>
       `;
     };
 
-    grid.innerHTML = `<div class="rating-track">${list.map(cardHtml).join("")}</div>`;
+    const totalPages = Math.max(1, Math.ceil(list.length / RATING_PAGE_SIZE));
+    if (ratingPage >= totalPages) ratingPage = totalPages - 1;
+    if (ratingPage < 0) ratingPage = 0;
+
+    const pagesHtml = [];
+    for (let p = 0; p < totalPages; p++) {
+      const slice = list.slice(p * RATING_PAGE_SIZE, (p + 1) * RATING_PAGE_SIZE);
+      pagesHtml.push(
+        `<div class="rating-page"><div class="rating-track">${slice
+          .map((r, offset) => cardHtml(r, p * RATING_PAGE_SIZE + offset))
+          .join("")}</div></div>`
+      );
+    }
+
+    const pagerHtml =
+      totalPages > 1
+        ? `<div class="rating-pager">
+            <button type="button" class="rating-page-btn" id="ratingPrevBtn" aria-label="Ulasan sebelumnya" ${ratingPage === 0 ? "disabled" : ""}>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <span class="rating-page-indicator mono" id="ratingPageIndicator">${ratingPage + 1} / ${totalPages}</span>
+            <button type="button" class="rating-page-btn" id="ratingNextBtn" aria-label="Ulasan berikutnya" ${ratingPage >= totalPages - 1 ? "disabled" : ""}>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>`
+        : "";
+
+    grid.innerHTML = `<div class="rating-viewport"><div class="rating-pages-track" id="ratingPagesTrack" style="transform: translateX(-${ratingPage * 100}%);">${pagesHtml.join("")}</div></div>${pagerHtml}`;
+
+    grid.querySelectorAll(".rating-comment").forEach((commentEl) => {
+      const idx = Number(commentEl.dataset.reviewIdx);
+      const rawText = String((list[idx] && list[idx].comment) || "");
+      const lineH = parseFloat(window.getComputedStyle(commentEl).lineHeight) || 20;
+      const maxH = lineH * 2 + 2;
+      if (commentEl.scrollHeight <= maxH) return;
+
+      let lo = 0;
+      let hi = rawText.length;
+      let best = "";
+      while (lo <= hi) {
+        const mid = (lo + hi) >> 1;
+        const snippet = rawText.slice(0, mid).trimEnd();
+        commentEl.innerHTML = `${esc(snippet)}... <button type="button" class="rating-read-more" data-review-idx="${idx}">Baca selengkapnya</button>`;
+        if (commentEl.scrollHeight <= maxH) {
+          best = snippet;
+          lo = mid + 1;
+        } else {
+          hi = mid - 1;
+        }
+      }
+      commentEl.innerHTML = `${esc(best)}... <button type="button" class="rating-read-more" data-review-idx="${idx}">Baca selengkapnya</button>`;
+    });
+
+    if (totalPages > 1) {
+      const pagesTrack = document.getElementById("ratingPagesTrack");
+      const prevBtn = document.getElementById("ratingPrevBtn");
+      const nextBtn = document.getElementById("ratingNextBtn");
+      const indicator = document.getElementById("ratingPageIndicator");
+      const updatePager = () => {
+        if (pagesTrack) pagesTrack.style.transform = `translateX(-${ratingPage * 100}%)`;
+        if (indicator) indicator.textContent = `${ratingPage + 1} / ${totalPages}`;
+        if (prevBtn) prevBtn.disabled = ratingPage === 0;
+        if (nextBtn) nextBtn.disabled = ratingPage >= totalPages - 1;
+      };
+      prevBtn?.addEventListener("click", () => {
+        if (ratingPage > 0) {
+          ratingPage--;
+          updatePager();
+        }
+      });
+      nextBtn?.addEventListener("click", () => {
+        if (ratingPage < totalPages - 1) {
+          ratingPage++;
+          updatePager();
+        }
+      });
+    }
+
+    const ratingModal = document.getElementById("ratingModal");
+    const ratingModalBackdrop = document.getElementById("ratingModalBackdrop");
+    const ratingModalClose = document.getElementById("ratingModalClose");
+    const ratingModalUser = document.getElementById("ratingModalUser");
+    const ratingModalStars = document.getElementById("ratingModalStars");
+    const ratingModalComment = document.getElementById("ratingModalComment");
+    const ratingModalProfile = document.getElementById("ratingModalProfile");
+
+    function closeRatingModal() {
+      if (!ratingModal) return;
+      ratingModal.classList.remove("open");
+      ratingModal.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+    }
+
+    function openRatingModal(r) {
+      if (!ratingModal || !r) return;
+      const stars = "&#9733;".repeat(Math.max(1, Math.min(5, Number(r.stars || 5))));
+      const verified = r.hasVerifiedBadge ? ROBLOX_VERIFIED_SVG : "";
+      const initials = (r.displayName || r.username || "?").slice(0, 2).toUpperCase();
+      const avatar = r.avatarUrl
+        ? `<img class="rating-avatar" src="${r.avatarUrl}" alt="${r.username}" />`
+        : `<div class="rating-avatar rating-avatar-fallback mono">${initials}</div>`;
+      const profileUrl = r.userId
+        ? `https://www.roblox.com/users/${r.userId}/profile`
+        : `https://www.roblox.com/search/users?keyword=${encodeURIComponent(r.username)}`;
+
+      if (ratingModalUser) {
+        ratingModalUser.innerHTML = `
+          ${avatar}
+          <div class="rating-user-meta">
+            <span class="rating-user-row"><span>${r.displayName || r.username}</span>${verified}</span>
+            <span class="rating-handle mono">@${r.username}</span>
+          </div>
+        `;
+      }
+      if (ratingModalStars) ratingModalStars.innerHTML = stars;
+      if (ratingModalComment) ratingModalComment.textContent = r.comment || "";
+      if (ratingModalProfile) ratingModalProfile.href = profileUrl;
+
+      ratingModal.classList.add("open");
+      ratingModal.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+    }
+
+    if (ratingModal && !ratingModal.dataset.bound) {
+      ratingModal.dataset.bound = "1";
+      ratingModalBackdrop?.addEventListener("click", closeRatingModal);
+      ratingModalClose?.addEventListener("click", closeRatingModal);
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && ratingModal.classList.contains("open")) {
+          closeRatingModal();
+        }
+      });
+    }
+
+    grid.querySelectorAll(".rating-read-more").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const item = list[Number(btn.dataset.reviewIdx)];
+        if (item) openRatingModal(item);
+      });
+    });
 
     if (isAdminUnlocked) {
       grid.querySelectorAll(".rating-delete-btn").forEach((btn) => {
@@ -2286,9 +2438,20 @@ function initRatings() {
     });
   }
 
+  const commentInput = document.getElementById("ratingCommentInput");
+  const charCountEl = document.getElementById("ratingCharCount");
+  const submitBtn = document.getElementById("ratingSubmitBtn");
+  let isSubmittingRating = false;
+  if (commentInput && charCountEl) {
+    commentInput.addEventListener("input", () => {
+      charCountEl.textContent = `${commentInput.value.length}/250`;
+    });
+  }
+
   if (form) {
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (isSubmittingRating) return;
       const username = document.getElementById("ratingUsernameInput")?.value.trim() || "";
       const code = document.getElementById("ratingAccessCodeInput")?.value.trim() || "";
       const comment = document.getElementById("ratingCommentInput")?.value.trim() || "";
@@ -2296,6 +2459,12 @@ function initRatings() {
       if (!username || !code || !comment) {
         statusEl.className = "rating-form-status is-error";
         statusEl.textContent = "Lengkapi semua kolom terlebih dahulu.";
+        return;
+      }
+
+      if (comment.length > 250) {
+        statusEl.className = "rating-form-status is-error";
+        statusEl.textContent = "Ulasan maksimal 250 huruf.";
         return;
       }
 
@@ -2322,6 +2491,8 @@ function initRatings() {
         return;
       }
 
+      isSubmittingRating = true;
+      if (submitBtn) submitBtn.disabled = true;
       statusEl.className = "rating-form-status";
       statusEl.textContent = "Memverifikasi akun Roblox...";
 
@@ -2376,12 +2547,16 @@ function initRatings() {
         }
 
         form.reset();
+        if (charCountEl) charCountEl.textContent = "0/250";
         statusEl.className = "rating-form-status is-success";
         statusEl.textContent = "Rating berhasil diverifikasi & tersimpan!";
         renderReviews();
       } catch (err) {
         statusEl.className = "rating-form-status is-error";
         statusEl.textContent = err.message || "Gagal memverifikasi username Roblox.";
+      } finally {
+        isSubmittingRating = false;
+        if (submitBtn) submitBtn.disabled = false;
       }
     });
   }
