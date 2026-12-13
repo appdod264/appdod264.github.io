@@ -549,6 +549,20 @@ function setupPerspectiveMarquee(sectionId, gridId, covers) {
       grid.style.transform = `rotateX(${22 - lastPy * 6}deg) rotateZ(${-6 + lastPx * 4}deg) scale(1.16)`;
     });
   });
+
+  if ("IntersectionObserver" in window) {
+    const tracks = grid.querySelectorAll(".hero-marquee-track");
+    const marqueeIo = new IntersectionObserver(
+      (entries) => {
+        const state = entries[0].isIntersecting ? "running" : "paused";
+        for (let i = 0; i < tracks.length; i++) {
+          tracks[i].style.animationPlayState = state;
+        }
+      },
+      { threshold: 0.01 }
+    );
+    marqueeIo.observe(section);
+  }
 }
 
 // Hero 3D Perspective Grid + Infinite Leftward Marquee + Mouse Parallax
@@ -613,33 +627,40 @@ function initDiagonalMesh(canvasId, sectionId) {
 
   let isVisible = true;
   let meshRaf = null;
+  let lastMeshDraw = 0;
 
-  function draw() {
+  function draw(ts) {
     if (!isVisible || document.hidden) {
       meshRaf = null;
       return;
     }
+    if (ts && ts - lastMeshDraw < 32) {
+      meshRaf = requestAnimationFrame(draw);
+      return;
+    }
+    lastMeshDraw = ts || performance.now();
+
     ctx.clearRect(0, 0, width, height);
     const gap = 64;
-    offset = (offset + 0.35) % gap;
+    offset = (offset + 0.55) % gap;
 
     ctx.lineWidth = 1;
 
     ctx.strokeStyle = "rgba(23, 23, 23, 0.065)";
+    ctx.beginPath();
     for (let x = -height + offset; x < width + height; x += gap) {
-      ctx.beginPath();
       ctx.moveTo(x, 0);
       ctx.lineTo(x + height * 0.65, height);
-      ctx.stroke();
     }
+    ctx.stroke();
 
     ctx.strokeStyle = "rgba(6, 182, 212, 0.11)";
+    ctx.beginPath();
     for (let x = -height - offset; x < width + height; x += gap * 1.4) {
-      ctx.beginPath();
       ctx.moveTo(x + height * 0.55, 0);
       ctx.lineTo(x, height);
-      ctx.stroke();
     }
+    ctx.stroke();
 
     meshRaf = requestAnimationFrame(draw);
   }
@@ -1408,11 +1429,19 @@ function initGamesSlider() {
   }
 
   if (gamesSection && backdropImg) {
+    let gamesMousePending = false;
+    let gx = 0;
+    let gy = 0;
     gamesSection.addEventListener("mousemove", (e) => {
       const rect = gamesSection.getBoundingClientRect();
-      const x = ((e.clientX - rect.left) / rect.width - 0.5) * 24;
-      const y = ((e.clientY - rect.top) / rect.height - 0.5) * 18;
-      backdropImg.style.transform = `translate3d(${-x}px, ${-y}px, 0) scale(1.12)`;
+      gx = ((e.clientX - rect.left) / rect.width - 0.5) * 24;
+      gy = ((e.clientY - rect.top) / rect.height - 0.5) * 18;
+      if (gamesMousePending) return;
+      gamesMousePending = true;
+      requestAnimationFrame(() => {
+        gamesMousePending = false;
+        backdropImg.style.transform = `translate3d(${-gx}px, ${-gy}px, 0) scale(1.12)`;
+      });
     });
   }
 
@@ -1510,424 +1539,736 @@ function initSupportLogoFloat() {
   });
 }
 
-function drawPatternStrap(canvas, ax, ay, mx, my, cx, cy, baseColor, edgeColor, motifColor, accentPiping, printLabel) {
-  if (!canvas) return;
-  const w = canvas.clientWidth;
-  const h = canvas.clientHeight;
-  if (!w || !h) return;
-
-  if (canvas.width !== w || canvas.height !== h) {
-    canvas.width = w;
-    canvas.height = h;
-  }
-
-  const ctx = canvas.getContext("2d");
-  ctx.clearRect(0, 0, w, h);
-
-  // Canvas origin is (-900, -420) relative to stage
-  const ox = 900;
-  const oy = 420;
-  const p0x = ax + ox;
-  const p0y = ay + oy;
-  const p1x = mx + ox;
-  const p1y = my + oy;
-  const p2x = cx + ox;
-  const p2y = cy + oy;
-
-  const strapWidth = 24;
-  const halfW = strapWidth * 0.5;
-
-  // Soft drop shadow
-  ctx.save();
-  ctx.lineCap = "butt";
-  ctx.beginPath();
-  ctx.moveTo(p0x + 5, p0y + 9);
-  ctx.quadraticCurveTo(p1x + 5, p1y + 9, p2x + 5, p2y + 9);
-  ctx.lineWidth = strapWidth;
-  ctx.strokeStyle = "rgba(0, 0, 0, 0.48)";
-  ctx.stroke();
-
-  // Outer selvedge trim
-  ctx.beginPath();
-  ctx.moveTo(p0x, p0y);
-  ctx.quadraticCurveTo(p1x, p1y, p2x, p2y);
-  ctx.lineWidth = strapWidth;
-  ctx.strokeStyle = edgeColor;
-  ctx.stroke();
-
-  // Solid base fabric body (moves cleanly with the strap)
-  ctx.beginPath();
-  ctx.moveTo(p0x, p0y);
-  ctx.quadraticCurveTo(p1x, p1y, p2x, p2y);
-  ctx.lineWidth = strapWidth - 2;
-  ctx.strokeStyle = baseColor;
-  ctx.stroke();
-
-  // Fewer, cleaner woven ribs (spaced cleanly along the strap)
-  const steps = 32;
-  const pts = [];
-  for (let i = 0; i <= steps; i++) {
-    const t = i / steps;
-    const inv = 1 - t;
-    const x = inv * inv * p0x + 2 * inv * t * p1x + t * t * p2x;
-    const y = inv * inv * p0y + 2 * inv * t * p1y + t * t * p2y;
-
-    const dx = 2 * inv * (p1x - p0x) + 2 * t * (p2x - p1x);
-    const dy = 2 * inv * (p1y - p0y) + 2 * t * (p2y - p1y);
-    const len = Math.hypot(dx, dy) || 1;
-    pts.push({ x, y, tx: dx / len, ty: dy / len, nx: -dy / len, ny: dx / len });
-  }
-
-  // Woven fabric ribs locked to the strap's own curve & direction
-  ctx.lineWidth = 1.4;
-  for (let i = 1; i < steps; i++) {
-    const p = pts[i];
-    const ribHalf = halfW - 3.5;
-    ctx.strokeStyle = i % 2 === 0 ? "rgba(255, 255, 255, 0.045)" : "rgba(0, 0, 0, 0.22)";
-    ctx.beginPath();
-    if (i % 2 === 0) {
-      ctx.moveTo(p.x - p.nx * ribHalf, p.y - p.ny * ribHalf);
-      ctx.lineTo(p.x + p.nx * 1.5, p.y + p.ny * 1.5);
-    } else {
-      ctx.moveTo(p.x - p.nx * 1.5, p.y - p.ny * 1.5);
-      ctx.lineTo(p.x + p.nx * ribHalf, p.y + p.ny * ribHalf);
-    }
-    ctx.stroke();
-  }
-
-  // Subtle satin sheen along left edge of the strap
-  ctx.lineWidth = 4;
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.055)";
-  ctx.beginPath();
-  for (let i = 0; i <= steps; i++) {
-    const p = pts[i];
-    const hx = p.x - p.nx * (halfW - 5);
-    const hy = p.y - p.ny * (halfW - 5);
-    if (i === 0) ctx.moveTo(hx, hy);
-    else ctx.lineTo(hx, hy);
-  }
-  ctx.stroke();
-
-  // Optional dual edge trim stripe (e.g. orange-black Pandawa strap)
-  if (motifColor && motifColor !== "none") {
-    ctx.lineWidth = 2.6;
-    ctx.strokeStyle = motifColor;
-    ctx.beginPath();
-    for (let i = 0; i <= steps; i++) {
-      const p = pts[i];
-      const lx = p.x - p.nx * (halfW - 2.2);
-      const ly = p.y - p.ny * (halfW - 2.2);
-      if (i === 0) ctx.moveTo(lx, ly);
-      else ctx.lineTo(lx, ly);
-    }
-    ctx.stroke();
-
-    ctx.beginPath();
-    for (let i = 0; i <= steps; i++) {
-      const p = pts[i];
-      const rx = p.x + p.nx * (halfW - 2.2);
-      const ry = p.y + p.ny * (halfW - 2.2);
-      if (i === 0) ctx.moveTo(rx, ry);
-      else ctx.lineTo(rx, ry);
-    }
-    ctx.stroke();
-  }
-
-  // Screen-printed studio wordmark at continuous Bezier t = 0.78 (zero discrete index jumps)
-  if (printLabel) {
-    const lt = 0.78;
-    const linv = 1 - lt;
-    const lx = linv * linv * p0x + 2 * linv * lt * p1x + lt * lt * p2x;
-    const ly = linv * linv * p0y + 2 * linv * lt * p1y + lt * lt * p2y;
-    const ldx = 2 * linv * (p1x - p0x) + 2 * lt * (p2x - p1x);
-    const ldy = 2 * linv * (p1y - p0y) + 2 * lt * (p2y - p1y);
-    const angle = Math.atan2(ldy, ldx);
-
-    ctx.font = "700 8px Outfit, sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillStyle = accentPiping;
-    ctx.save();
-    ctx.translate(lx, ly);
-    ctx.rotate(angle);
-    ctx.fillText(printLabel, 0, 0);
-    ctx.restore();
-  }
-  ctx.restore();
-}
-
+// Interactive 3D Realistic Physics Lanyard ID Cards (Three.js)
 function initLanyardCards() {
-  if (window.innerWidth <= 980) return;
+  if (window.innerWidth <= 980 || typeof THREE === "undefined") return;
   const stage = document.getElementById("lanyardStage");
-  const unitFront = document.getElementById("lanyardUnitFront");
-  const unitBack = document.getElementById("lanyardUnitBack");
-  const unitThird = document.getElementById("lanyardUnitThird");
-  const cardFront = document.getElementById("lanyardCardFront");
-  const cardBack = document.getElementById("lanyardCardBack");
-  const cardThird = document.getElementById("lanyardCardThird");
-  const canvasFront = document.getElementById("lanyardCanvasFront");
-  const canvasBack = document.getElementById("lanyardCanvasBack");
-  const canvasThird = document.getElementById("lanyardCanvasThird");
-  if (!stage || !unitFront || !unitBack || !cardFront || !cardBack) return;
+  const canvas = document.getElementById("lanyard3dCanvas");
+  if (!stage || !canvas) return;
 
-  function makeCardState(unitEl, el, canvasEl, cfg) {
+  const renderer = new THREE.WebGLRenderer({
+    canvas,
+    alpha: true,
+    antialias: true,
+    powerPreference: "high-performance"
+  });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.35));
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 0.96;
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 60);
+  camera.position.set(0, -0.28, 12.2);
+
+  // Studio PBR lighting: rich deep blacks + crisp bevel & metal highlights
+  const hemiLight = new THREE.HemisphereLight(0xeef5ff, 0x09090b, 0.52);
+  scene.add(hemiLight);
+
+  const keyLight = new THREE.DirectionalLight(0xffffff, 1.05);
+  keyLight.position.set(4.5, 6.2, 7.5);
+  scene.add(keyLight);
+
+  const rimLight = new THREE.DirectionalLight(0x22d3ee, 0.72);
+  rimLight.position.set(-5.8, 2.6, -3.5);
+  scene.add(rimLight);
+
+  const fillLight = new THREE.PointLight(0xfff1de, 0.35, 20);
+  fillLight.position.set(-2.6, -2.0, 5.2);
+  scene.add(fillLight);
+
+  function makeRoundedRectShape(w, h, r) {
+    const s = new THREE.Shape();
+    const x = -w * 0.5;
+    const y = -h * 0.5;
+    s.moveTo(x + r, y);
+    s.lineTo(x + w - r, y);
+    s.quadraticCurveTo(x + w, y, x + w, y + r);
+    s.lineTo(x + w, y + h - r);
+    s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    s.lineTo(x + r, y + h);
+    s.quadraticCurveTo(x, y + h, x, y + h - r);
+    s.lineTo(x, y + r);
+    s.quadraticCurveTo(x, y, x + r, y);
+    return s;
+  }
+
+  function createStrapTexture(baseHex, pipingHex, label) {
+    const c = document.createElement("canvas");
+    c.width = 256;
+    c.height = 1024;
+    const ctx = c.getContext("2d");
+
+    ctx.fillStyle = baseHex;
+    ctx.fillRect(0, 0, c.width, c.height);
+
+    // Subtle woven fabric ribs
+    for (let y = 0; y < c.height; y += 6) {
+      ctx.fillStyle = y % 12 === 0 ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.18)";
+      ctx.fillRect(0, y, c.width, 3);
+    }
+
+    if (pipingHex && pipingHex !== "none") {
+      ctx.fillStyle = pipingHex;
+      ctx.fillRect(10, 0, 14, c.height);
+      ctx.fillRect(c.width - 24, 0, 14, c.height);
+    }
+
+    if (label) {
+      ctx.save();
+      ctx.translate(c.width * 0.5, c.height * 0.5);
+      ctx.rotate(-Math.PI / 2);
+      ctx.font = "700 28px Outfit, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = pipingHex && pipingHex !== "none" ? pipingHex : "rgba(255,255,255,0.16)";
+      for (let x = -380; x <= 380; x += 260) {
+        ctx.fillText(label, x, 0);
+      }
+      ctx.restore();
+    }
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.encoding = THREE.sRGBEncoding;
+    tex.wrapS = THREE.ClampToEdgeWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.anisotropy = 4;
+    return tex;
+  }
+
+  function createCardFaceTexture(cfg) {
+    const c = document.createElement("canvas");
+    c.width = 768;
+    c.height = 1094;
+    const ctx = c.getContext("2d");
+    const W = c.width;
+    const H = c.height;
+
+    if (cfg.theme === "blank") {
+      const g = ctx.createLinearGradient(0, 0, W, H);
+      g.addColorStop(0, "#f8f8f4");
+      g.addColorStop(1, "#e7e7e0");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+
+      // Architectural hairline frame
+      ctx.strokeStyle = "rgba(20, 20, 22, 0.08)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(32, 32, W - 64, H - 64, 24);
+      ctx.stroke();
+
+      // Minimalist micro-dot matrix
+      ctx.fillStyle = "rgba(20, 20, 22, 0.055)";
+      for (let y = 140; y < H - 140; y += 30) {
+        for (let x = 70; x < W - 54; x += 30) {
+          ctx.beginPath();
+          ctx.arc(x, y, 1.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Embossed metallic NFC chip icon silhouette
+      ctx.strokeStyle = "rgba(20, 20, 22, 0.14)";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(64, 108, 74, 54, 10);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(88, 108); ctx.lineTo(88, 162);
+      ctx.moveTo(114, 108); ctx.lineTo(114, 162);
+      ctx.moveTo(64, 135); ctx.lineTo(138, 135);
+      ctx.stroke();
+
+      ctx.fillStyle = "rgba(20, 20, 22, 0.35)";
+      ctx.font = "700 20px Outfit, sans-serif";
+      ctx.textAlign = "right";
+      ctx.fillText("APPDOD // STUDIO", W - 56, H - 66);
+    } else if (cfg.theme === "pandawa") {
+      // Full-black dot-mesh PVC matching Jothem Studio, with orange accents & typography
+      const g = ctx.createLinearGradient(0, 0, W, H);
+      g.addColorStop(0, "#191a1f");
+      g.addColorStop(0.5, "#111216");
+      g.addColorStop(1, "#0b0c0f");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.fillStyle = "rgba(255, 255, 255, 0.025)";
+      for (let y = 0; y < H; y += 12) {
+        for (let x = (y % 24 === 0 ? 0 : 6); x < W; x += 12) {
+          ctx.fillRect(x, y, 2, 2);
+        }
+      }
+
+      ctx.fillStyle = "#fb923c";
+      ctx.font = "700 26px Outfit, sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText("PANDAWA UNIVERSE", 54, 152);
+
+      // PARTNER clean orange-bordered pill
+      ctx.strokeStyle = "rgba(251, 146, 60, 0.36)";
+      ctx.fillStyle = "rgba(251, 146, 60, 0.06)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(W - 196, 120, 142, 44, 10);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#fb923c";
+      ctx.font = "700 21px Outfit, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("PARTNER", W - 125, 149);
+
+      // Subtle orange hairline above footer
+      ctx.fillStyle = "rgba(251, 146, 60, 0.22)";
+      ctx.fillRect(54, H - 184, W - 108, 2);
+
+      ctx.fillStyle = "#fb923c";
+      ctx.font = "800 68px Outfit, sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText("Appdod", 54, H - 82);
+
+      // BUILDER pill bottom-right
+      ctx.fillStyle = "rgba(251, 146, 60, 0.1)";
+      ctx.strokeStyle = "rgba(251, 146, 60, 0.28)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(W - 236, H - 134, 182, 54, 12);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#fb923c";
+      ctx.font = "800 24px Outfit, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("BUILDER", W - 145, H - 99);
+    } else {
+      // Sleek dark dot-mesh PVC texture (matching reference)
+      const g = ctx.createLinearGradient(0, 0, W, H);
+      g.addColorStop(0, "#191a1f");
+      g.addColorStop(0.5, "#111216");
+      g.addColorStop(1, "#0b0c0f");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.fillStyle = "rgba(255, 255, 255, 0.025)";
+      for (let y = 0; y < H; y += 12) {
+        for (let x = (y % 24 === 0 ? 0 : 6); x < W; x += 12) {
+          ctx.fillRect(x, y, 2, 2);
+        }
+      }
+
+      ctx.fillStyle = "rgba(255, 255, 255, 0.78)";
+      ctx.font = "700 26px Outfit, sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText("JOTHEM STUDIO", 54, 152);
+
+      // STAFF clean bordered pill
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.24)";
+      ctx.fillStyle = "rgba(255, 255, 255, 0.03)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(W - 182, 120, 128, 44, 10);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "rgba(255, 255, 255, 0.78)";
+      ctx.font = "700 22px Outfit, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("STAFF", W - 118, 149);
+
+      // Subtle hairline above footer
+      ctx.fillStyle = "rgba(255, 255, 255, 0.14)";
+      ctx.fillRect(54, H - 184, W - 108, 2);
+
+      ctx.fillStyle = "#fafafa";
+      ctx.font = "800 68px Outfit, sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText("Appdod", 54, H - 82);
+
+      // BUILDER dark pill bottom-right
+      ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(W - 236, H - 134, 182, 54, 12);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#fafafa";
+      ctx.font = "800 24px Outfit, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("BUILDER", W - 145, H - 99);
+    }
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.encoding = THREE.sRGBEncoding;
+    tex.anisotropy = 8;
+    return tex;
+  }
+
+  const textureLoader = new THREE.TextureLoader();
+  textureLoader.setCrossOrigin("anonymous");
+  const isLocalFile = window.location.protocol === "file:";
+
+  const metalMat = new THREE.MeshStandardMaterial({
+    color: 0xd4d4d8,
+    metalness: 0.9,
+    roughness: 0.22
+  });
+
+  const cardShape = makeRoundedRectShape(2.02, 2.86, 0.14);
+  const slotPath = new THREE.Path();
+  const sw = 0.34;
+  const sh = 0.088;
+  const sr = 0.04;
+  const sx = -sw * 0.5;
+  const sy = 1.25 - sh * 0.5;
+  slotPath.moveTo(sx + sr, sy);
+  slotPath.quadraticCurveTo(sx, sy, sx, sy + sr);
+  slotPath.lineTo(sx, sy + sh - sr);
+  slotPath.quadraticCurveTo(sx, sy + sh, sx + sr, sy + sh);
+  slotPath.lineTo(sx + sw - sr, sy + sh);
+  slotPath.quadraticCurveTo(sx + sw, sy + sh, sx + sw, sy + sh - sr);
+  slotPath.lineTo(sx + sw, sy + sr);
+  slotPath.quadraticCurveTo(sx + sw, sy, sx + sw - sr, sy);
+  slotPath.lineTo(sx + sr, sy);
+  cardShape.holes.push(slotPath);
+
+  const holderGeo = new THREE.ExtrudeGeometry(cardShape, {
+    depth: 0.042,
+    bevelEnabled: true,
+    bevelThickness: 0.014,
+    bevelSize: 0.014,
+    bevelSegments: 4
+  });
+  holderGeo.center();
+
+  const faceGeo = new THREE.ShapeGeometry(cardShape);
+  const facePos = faceGeo.attributes.position;
+  const faceUvs = new Float32Array(facePos.count * 2);
+  for (let i = 0; i < facePos.count; i++) {
+    faceUvs[i * 2] = (facePos.getX(i) + 1.01) / 2.02;
+    faceUvs[i * 2 + 1] = (facePos.getY(i) + 1.43) / 2.86;
+  }
+  faceGeo.setAttribute("uv", new THREE.BufferAttribute(faceUvs, 2));
+
+  const logoGeo = new THREE.PlaneGeometry(1.12, 1.12);
+
+  function buildCardAssembly(cfg) {
+    const group = new THREE.Group();
+
+    const holderMat = new THREE.MeshPhysicalMaterial({
+      color: cfg.holderColor,
+      roughness: cfg.theme === "blank" ? 0.58 : 0.68,
+      metalness: 0.05,
+      clearcoat: 0.16,
+      clearcoatRoughness: 0.38
+    });
+
+    const holderMesh = new THREE.Mesh(holderGeo, holderMat);
+    group.add(holderMesh);
+
+    // Front & back PVC card faces with matching punched slot hole
+    const faceTex = createCardFaceTexture(cfg);
+    const faceMat = new THREE.MeshStandardMaterial({
+      map: faceTex,
+      roughness: 0.64,
+      metalness: 0.04
+    });
+
+    const frontFace = new THREE.Mesh(faceGeo, faceMat);
+    frontFace.position.z = 0.036;
+    group.add(frontFace);
+
+    const backFace = new THREE.Mesh(faceGeo, holderMat);
+    backFace.rotation.y = Math.PI;
+    backFace.position.z = -0.036;
+    group.add(backFace);
+
+    // User's actual PNG logo placed directly on card face (with clean local preview on file://)
+    if (cfg.logoSrc) {
+      let logoTex;
+      if (isLocalFile && cfg.theme === "jothem") {
+        const lc = document.createElement("canvas");
+        lc.width = 512;
+        lc.height = 512;
+        const lctx = lc.getContext("2d");
+        lctx.fillStyle = "#000000";
+        lctx.fillRect(0, 0, 512, 512);
+        lctx.fillStyle = "#ffffff";
+        // Top-right angled wing
+        lctx.beginPath();
+        lctx.moveTo(155, 72);
+        lctx.lineTo(454, 236);
+        lctx.lineTo(340, 298);
+        lctx.lineTo(356, 250);
+        lctx.lineTo(392, 234);
+        lctx.lineTo(192, 126);
+        lctx.lineTo(192, 266);
+        lctx.quadraticCurveTo(192, 316, 125, 330);
+        lctx.quadraticCurveTo(155, 304, 155, 258);
+        lctx.closePath();
+        lctx.fill();
+        // Bottom J curve
+        lctx.beginPath();
+        lctx.moveTo(262, 184);
+        lctx.lineTo(262, 336);
+        lctx.arc(164, 336, 98, 0, Math.PI, false);
+        lctx.lineTo(94, 266);
+        lctx.lineTo(136, 292);
+        lctx.arc(164, 336, 46, Math.PI * 0.9, 0, true);
+        lctx.lineTo(210, 214);
+        lctx.closePath();
+        lctx.fill();
+        logoTex = new THREE.CanvasTexture(lc);
+        logoTex.encoding = THREE.sRGBEncoding;
+        logoTex.anisotropy = 8;
+      } else {
+        const resolvedSrc = isLocalFile
+          ? `https://appdod264.github.io/${cfg.logoSrc}`
+          : cfg.logoSrc;
+        logoTex = textureLoader.load(resolvedSrc, (t) => {
+          t.encoding = THREE.sRGBEncoding;
+          t.anisotropy = 8;
+          t.needsUpdate = true;
+        });
+      }
+      const logoMat = new THREE.MeshBasicMaterial({
+        map: logoTex,
+        color: 0xffffff,
+        transparent: true,
+        blending: cfg.theme === "jothem" ? THREE.AdditiveBlending : THREE.NormalBlending,
+        depthWrite: false
+      });
+      const logoPlane = new THREE.Mesh(logoGeo, logoMat);
+      logoPlane.position.set(0, 0.02, 0.042);
+      logoPlane.renderOrder = 2;
+      group.add(logoPlane);
+    }
+
+    // Tightly interlocked 3D Metallic Hardware looping right through the slot hole (y = 1.25)
+    const hook = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.024, 12, 24), metalMat);
+    hook.position.set(0, 1.35, 0);
+    hook.rotation.y = Math.PI * 0.5;
+    group.add(hook);
+
+    const swivel = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.052, 0.075, 16), metalMat);
+    swivel.position.set(0, 1.47, 0);
+    group.add(swivel);
+
+    const crimp = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.16, 0.09), metalMat);
+    crimp.position.set(0, 1.56, 0);
+    group.add(crimp);
+
+    // Hit proxy box for smooth pointer raycasting
+    const hitMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(2.2, 3.2, 0.4),
+      new THREE.MeshBasicMaterial({ visible: false })
+    );
+    group.add(hitMesh);
+
+    scene.add(group);
+
+    // Pre-allocated 3D ribbon mesh for zero-GC curved woven strap
+    const segs = 18;
+    const strapGeo = new THREE.BufferGeometry();
+    const positions = new Float32Array((segs + 1) * 2 * 3);
+    const uvs = new Float32Array((segs + 1) * 2 * 2);
+    const indices = [];
+    for (let i = 0; i <= segs; i++) {
+      const v = i / segs;
+      uvs[i * 4 + 0] = 0;
+      uvs[i * 4 + 1] = v * 2.2;
+      uvs[i * 4 + 2] = 1;
+      uvs[i * 4 + 3] = v * 2.2;
+      if (i < segs) {
+        const a = i * 2;
+        const b = a + 1;
+        const c = a + 2;
+        const d = a + 3;
+        indices.push(a, b, c, b, d, c);
+      }
+    }
+    strapGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    strapGeo.setAttribute("uv", new THREE.BufferAttribute(uvs, 2));
+    strapGeo.setIndex(indices);
+
+    const strapMat = new THREE.MeshStandardMaterial({
+      map: createStrapTexture(cfg.strapColor, cfg.pipingColor, cfg.printLabel),
+      roughness: 0.78,
+      metalness: 0.04,
+      side: THREE.DoubleSide
+    });
+    const strapMesh = new THREE.Mesh(strapGeo, strapMat);
+    strapMesh.frustumCulled = false;
+    scene.add(strapMesh);
+
     return {
-      unitEl,
-      el,
-      sheenEl: el.querySelector(".lanyard-sheen"),
-      foilEl: el.querySelector(".lanyard-holo-foil"),
-      canvasEl,
       cfg,
-      x: 0,
-      y: 0,
-      targetX: 0,
-      targetY: 0,
+      group,
+      hitMesh,
+      strapMesh,
+      strapGeo,
+      segs,
+      x: cfg.restX,
+      y: cfg.restY,
+      z: cfg.restZ,
+      targetX: cfg.restX,
+      targetY: cfg.restY,
       vx: 0,
       vy: 0,
-      angle: cfg.restAngle,
-      vAngle: 0,
-      tiltX: 0,
-      tiltY: 0,
-      dragging: false,
-      pointerId: null,
-      grabOffsetX: 0,
-      grabOffsetY: 0
+      rotZ: 0,
+      vRotZ: 0,
+      rotX: 0,
+      rotY: cfg.restRotY,
+      dragging: false
     };
   }
 
   const cards = [
-    ...(unitThird && cardThird
-      ? [
-          makeCardState(unitThird, cardThird, canvasThird, {
-            anchorOffsetX: 78,
-            anchorY: -360,
-            restOffsetX: 78,
-            ropeLen: 438,
-            restAngle: 0,
-            phase: 3.1,
-            baseColor: "#ecece8",
-            edgeColor: "#cfcfc9",
-            motifColor: "none",
-            accentPiping: "rgba(0, 0, 0, 0.15)",
-            printLabel: ""
-          })
-        ]
-      : []),
-    makeCardState(unitBack, cardBack, canvasBack, {
-      anchorOffsetX: -40,
-      anchorY: -360,
-      restOffsetX: -40,
-      ropeLen: 452,
-      restAngle: 0,
-      phase: 0.4,
-      baseColor: "#141211",
-      edgeColor: "#ea580c",
-      motifColor: "#fb923c",
-      accentPiping: "#fdba74",
-      printLabel: "P A N D A W A"
+    buildCardAssembly({
+      theme: "blank",
+      holderColor: 0xc2c2bc,
+      strapColor: "#deded8",
+      pipingColor: "none",
+      printLabel: "",
+      restX: 0.88,
+      restY: -0.16,
+      restZ: -0.85,
+      restRotY: -0.1,
+      anchorX: 0.88,
+      anchorY: 4.9,
+      phase: 3.1
     }),
-    makeCardState(unitFront, cardFront, canvasFront, {
-      anchorOffsetX: 28,
-      anchorY: -360,
-      restOffsetX: 28,
-      ropeLen: 470,
-      restAngle: 0,
-      phase: 1.9,
-      baseColor: "#141519",
-      edgeColor: "#0a0a0c",
-      motifColor: "none",
-      accentPiping: "rgba(255, 255, 255, 0.52)",
-      printLabel: "J O T H E M"
+    buildCardAssembly({
+      theme: "pandawa",
+      holderColor: 0x0a0a0c,
+      emblemRimColor: 0x181614,
+      logoSrc: "LogoKartu/PandawaUniverse.png",
+      strapColor: "#141211",
+      pipingColor: "#fb923c",
+      printLabel: "PANDAWA UNIVERSE",
+      restX: -0.78,
+      restY: -0.14,
+      restZ: -0.45,
+      restRotY: 0.1,
+      anchorX: -0.78,
+      anchorY: 4.9,
+      phase: 0.4
+    }),
+    buildCardAssembly({
+      theme: "jothem",
+      holderColor: 0x0a0a0c,
+      emblemRimColor: 0x16171c,
+      logoSrc: "LogoKartu/JothemStudio.png?v=2",
+      strapColor: "#141519",
+      pipingColor: "rgba(255,255,255,0.45)",
+      printLabel: "JOTHEM STUDIO",
+      restX: 0.12,
+      restY: -0.42,
+      restZ: 0.55,
+      restRotY: 0,
+      anchorX: 0.12,
+      anchorY: 4.9,
+      phase: 1.9
     })
   ];
 
-  function getRestPos(c) {
-    const w = stage.clientWidth || 360;
-    const cardW = c.el.offsetWidth || 236;
-    const centerX = w * 0.5 - cardW * 0.5;
-    return {
-      anchorX: w * 0.5 + c.cfg.anchorOffsetX,
-      anchorY: c.cfg.anchorY,
-      restX: centerX + c.cfg.restOffsetX,
-      restY: c.cfg.anchorY + c.cfg.ropeLen,
-      cardW
-    };
+  function resizeRenderer() {
+    const w = canvas.clientWidth || stage.clientWidth || 480;
+    const h = canvas.clientHeight || stage.clientHeight || 560;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+  resizeRenderer();
+  window.addEventListener("resize", resizeRenderer);
+
+  const raycaster = new THREE.Raycaster();
+  const pointer = new THREE.Vector2();
+  const dragPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+  const hitPoint = new THREE.Vector3();
+  const grabOffset = new THREE.Vector3();
+  let activeCard = null;
+  let activePointerId = null;
+
+  function updatePointer(e) {
+    const rect = canvas.getBoundingClientRect();
+    pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
   }
 
-  function releaseCard(c) {
-    if (!c.dragging) return;
-    if (c.pointerId !== null) {
-      try {
-        c.el.releasePointerCapture(c.pointerId);
-      } catch (_) {}
+  function releaseDrag() {
+    if (activeCard) {
+      activeCard.dragging = false;
+      activeCard = null;
     }
-    c.dragging = false;
-    c.pointerId = null;
-    c.el.classList.remove("is-dragging");
-  }
-
-  function releaseAll() {
-    cards.forEach(releaseCard);
-  }
-
-  window.addEventListener("blur", releaseAll);
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden) releaseAll();
-  });
-  window.addEventListener("keydown", (e) => {
-    if (e.key === "Meta" || e.key === "Escape" || e.key === "OS") {
-      releaseAll();
-    }
-  });
-  window.addEventListener("pointerup", releaseAll);
-  window.addEventListener("pointercancel", releaseAll);
-
-  cards.forEach((c) => {
-    const pos = getRestPos(c);
-    c.x = pos.restX;
-    c.y = pos.restY;
-
-    c.el.addEventListener("pointerdown", (e) => {
-      if (e.button !== 0 && e.pointerType === "mouse") return;
-      e.preventDefault();
-      c.dragging = true;
-      c.pointerId = e.pointerId;
-      c.el.classList.add("is-dragging");
+    if (activePointerId !== null) {
       try {
-        c.el.setPointerCapture(e.pointerId);
+        canvas.releasePointerCapture(activePointerId);
       } catch (_) {}
+      activePointerId = null;
+    }
+    canvas.classList.remove("is-dragging");
+  }
 
-      cards.forEach((other, idx) => {
-        other.unitEl.style.zIndex = other === c ? "6" : String(idx + 1);
-      });
+  canvas.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0 && e.pointerType === "mouse") return;
+    updatePointer(e);
+    raycaster.setFromCamera(pointer, camera);
+    const hits = raycaster.intersectObjects(cards.map((c) => c.hitMesh), false);
+    if (!hits.length) return;
 
-      const rect = stage.getBoundingClientRect();
-      const px = e.clientX - rect.left;
-      const py = e.clientY - rect.top;
-      c.grabOffsetX = px - c.x;
-      c.grabOffsetY = py - c.y;
-      c.targetX = c.x;
-      c.targetY = c.y;
-    });
+    const hitMesh = hits[0].object;
+    const card = cards.find((c) => c.hitMesh === hitMesh);
+    if (!card) return;
 
-    c.el.addEventListener("pointermove", (e) => {
-      if (!c.dragging || e.pointerId !== c.pointerId) return;
+    e.preventDefault();
+    activeCard = card;
+    activePointerId = e.pointerId;
+    card.dragging = true;
+    canvas.classList.add("is-dragging");
+    try {
+      canvas.setPointerCapture(e.pointerId);
+    } catch (_) {}
+
+    dragPlane.setFromNormalAndCoplanarPoint(new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 0, card.z));
+    if (raycaster.ray.intersectPlane(dragPlane, hitPoint)) {
+      grabOffset.set(card.x - hitPoint.x, card.y - hitPoint.y, 0);
+    }
+    card.targetX = card.x;
+    card.targetY = card.y;
+  });
+
+  window.addEventListener("pointermove", (e) => {
+    if (!isStageVisible && !activeCard) return;
+    updatePointer(e);
+    if (activeCard && activeCard.dragging) {
       if (e.pointerType === "mouse" && (e.buttons & 1) === 0) {
-        releaseCard(c);
+        releaseDrag();
         return;
       }
+      raycaster.setFromCamera(pointer, camera);
+      if (raycaster.ray.intersectPlane(dragPlane, hitPoint)) {
+        activeCard.targetX = hitPoint.x + grabOffset.x;
+        activeCard.targetY = hitPoint.y + grabOffset.y;
+      }
+      return;
+    }
 
-      const rect = stage.getBoundingClientRect();
-      const px = e.clientX - rect.left;
-      const py = e.clientY - rect.top;
-
-      c.targetX = px - c.grabOffsetX;
-      c.targetY = py - c.grabOffsetY;
-    });
-
-    c.el.addEventListener("pointerup", (e) => {
-      if (e.pointerId === c.pointerId) releaseCard(c);
-    });
-    c.el.addEventListener("pointercancel", () => releaseCard(c));
-    c.el.addEventListener("lostpointercapture", () => releaseCard(c));
+    raycaster.setFromCamera(pointer, camera);
+    const hits = raycaster.intersectObjects(cards.map((c) => c.hitMesh), false);
+    const overCard = hits.length > 0;
+    canvas.style.pointerEvents = overCard ? "auto" : "none";
+    canvas.style.cursor = overCard ? "grab" : "default";
   });
+
+  window.addEventListener("pointerup", releaseDrag);
+  window.addEventListener("pointercancel", releaseDrag);
+  window.addEventListener("blur", releaseDrag);
+
+  const _crimpVec = new THREE.Vector3();
+  function updateStrapGeometry(c) {
+    _crimpVec.set(0, 1.62, 0).applyEuler(c.group.rotation);
+    const p2x = c.group.position.x + _crimpVec.x;
+    const p2y = c.group.position.y + _crimpVec.y;
+    const p2z = c.group.position.z + _crimpVec.z;
+
+    const p0x = c.cfg.anchorX;
+    const p0y = c.cfg.anchorY;
+    const p0z = c.cfg.restZ - 0.15;
+
+    const p1x = (p0x + p2x) * 0.5;
+    const p1y = (p0y + p2y) * 0.5 - 0.25;
+    const p1z = (p0z + p2z) * 0.5 - 0.12;
+
+    const posAttr = c.strapGeo.getAttribute("position");
+    const halfW = 0.115;
+
+    for (let i = 0; i <= c.segs; i++) {
+      const t = i / c.segs;
+      const inv = 1 - t;
+      const x = inv * inv * p0x + 2 * inv * t * p1x + t * t * p2x;
+      const y = inv * inv * p0y + 2 * inv * t * p1y + t * t * p2y;
+      const z = inv * inv * p0z + 2 * inv * t * p1z + t * t * p2z;
+
+      const dx = 2 * inv * (p1x - p0x) + 2 * t * (p2x - p1x);
+      const dy = 2 * inv * (p1y - p0y) + 2 * t * (p2y - p1y);
+      const len = Math.hypot(dx, dy) || 1;
+      const nx = (-dy / len) * halfW;
+      const ny = (dx / len) * halfW;
+
+      posAttr.setXYZ(i * 2, x - nx, y - ny, z);
+      posAttr.setXYZ(i * 2 + 1, x + nx, y + ny, z);
+    }
+    posAttr.needsUpdate = true;
+    c.strapGeo.computeVertexNormals();
+  }
 
   let isStageVisible = true;
   let lanyardRaf = null;
   let breezeTime = 0;
+  let lastRenderTs = 0;
 
-  function step() {
+  function step(ts) {
     if (!isStageVisible || document.hidden) {
       lanyardRaf = null;
       return;
     }
-    breezeTime += 0.016;
+    const now = ts || performance.now();
+    if (!activeCard && now - lastRenderTs < 26) {
+      lanyardRaf = requestAnimationFrame(step);
+      return;
+    }
+    const dt = lastRenderTs ? Math.min((now - lastRenderTs) / 1000, 0.05) : 0.016;
+    lastRenderTs = now;
+    breezeTime += dt;
 
     cards.forEach((c) => {
-      const pos = getRestPos(c);
-
       if (!c.dragging) {
-        // Gentle, organic indoor breeze sway + calm spring return
         const windX =
-          Math.sin(breezeTime * 0.82 + c.cfg.phase) * 7.5 +
-          Math.sin(breezeTime * 1.38 + c.cfg.phase * 1.6) * 2.8;
-        const windY = Math.cos(breezeTime * 0.65 + c.cfg.phase) * 2.4;
+          Math.sin(breezeTime * 0.82 + c.cfg.phase) * 0.075 +
+          Math.sin(breezeTime * 1.38 + c.cfg.phase * 1.6) * 0.025;
+        const windY = Math.cos(breezeTime * 0.65 + c.cfg.phase) * 0.025;
 
-        const fx = (pos.restX + windX - c.x) * 0.012;
-        const fy = (pos.restY + windY - c.y) * 0.012;
-
-        c.vx = (c.vx + fx) * 0.87;
-        c.vy = (c.vy + fy) * 0.87;
+        const fx = (c.cfg.restX + windX - c.x) * 0.024;
+        const fy = (c.cfg.restY + windY - c.y) * 0.024;
+        c.vx = (c.vx + fx) * 0.86;
+        c.vy = (c.vy + fy) * 0.86;
         c.x += c.vx;
         c.y += c.vy;
 
-        const dx = (c.x + pos.cardW * 0.5) - pos.anchorX;
-        const dy = Math.max(90, c.y - pos.anchorY);
-        const ropeSwingDeg = Math.atan2(dx, dy) * (-180 / Math.PI) * 0.48;
-        const windRot = Math.sin(breezeTime * 0.82 + c.cfg.phase + 0.4) * 1.8;
-        const targetAngle = c.cfg.restAngle + ropeSwingDeg + windRot + c.vx * 0.35;
-        c.vAngle = (c.vAngle + (targetAngle - c.angle) * 0.04) * 0.88;
-        c.angle += c.vAngle;
+        const targetZ = c.cfg.restZ;
+        c.z += (targetZ - c.z) * 0.12;
 
-        const windTiltY = Math.sin(breezeTime * 0.74 + c.cfg.phase) * 6.5;
-        const windTiltX = Math.cos(breezeTime * 0.58 + c.cfg.phase) * 2.8;
-        c.tiltX += (windTiltX - c.tiltX) * 0.06;
-        c.tiltY += (windTiltY - c.tiltY) * 0.06;
+        const dx = c.x - c.cfg.anchorX;
+        const targetRotZ = -dx * 0.12 + c.vx * 0.85 + Math.sin(breezeTime * 0.82 + c.cfg.phase) * 0.03;
+        c.vRotZ = (c.vRotZ + (targetRotZ - c.rotZ) * 0.06) * 0.86;
+        c.rotZ += c.vRotZ;
+
+        const targetRotY = c.cfg.restRotY + Math.sin(breezeTime * 0.74 + c.cfg.phase) * 0.12 + c.vx * 1.4;
+        const targetRotX = Math.cos(breezeTime * 0.58 + c.cfg.phase) * 0.05 - c.vy * 1.1;
+        c.rotY += (targetRotY - c.rotY) * 0.08;
+        c.rotX += (targetRotX - c.rotX) * 0.08;
       } else {
-        // Smooth, jitter-free glide to cursor inside rAF
-        const nextVx = (c.targetX - c.x) * 0.24;
-        const nextVy = (c.targetY - c.y) * 0.24;
+        const nextVx = (c.targetX - c.x) * 0.28;
+        const nextVy = (c.targetY - c.y) * 0.28;
         c.vx += (nextVx - c.vx) * 0.45;
         c.vy += (nextVy - c.vy) * 0.45;
         c.x += c.vx;
         c.y += c.vy;
+        c.z += (Math.max(c.cfg.restZ, 0.75) - c.z) * 0.16;
 
-        const targetAngle = Math.max(-22, Math.min(22, c.cfg.restAngle + c.vx * 0.65));
-        c.angle += (targetAngle - c.angle) * 0.14;
-
-        const targetTiltY = Math.max(-18, Math.min(18, c.vx * 0.85));
-        const targetTiltX = Math.max(-14, Math.min(14, -c.vy * 0.65));
-        c.tiltY += (targetTiltY - c.tiltY) * 0.14;
-        c.tiltX += (targetTiltX - c.tiltX) * 0.14;
+        const targetRotZ = Math.max(-0.42, Math.min(0.42, c.vx * 1.35));
+        const targetRotY = Math.max(-0.55, Math.min(0.55, c.cfg.restRotY + c.vx * 2.4));
+        const targetRotX = Math.max(-0.35, Math.min(0.35, -c.vy * 1.8));
+        c.rotZ += (targetRotZ - c.rotZ) * 0.16;
+        c.rotY += (targetRotY - c.rotY) * 0.16;
+        c.rotX += (targetRotX - c.rotX) * 0.16;
       }
 
-      c.el.style.transform =
-        `perspective(1100px) translate3d(${c.x.toFixed(2)}px, ${c.y.toFixed(2)}px, 0) ` +
-        `rotateZ(${c.angle.toFixed(2)}deg) rotateX(${c.tiltX.toFixed(2)}deg) rotateY(${c.tiltY.toFixed(2)}deg)`;
-
-      if (c.sheenEl) {
-        const sx = (c.tiltY * 2.2).toFixed(1);
-        const sy = (-c.tiltX * 2.2).toFixed(1);
-        c.sheenEl.style.transform = `translate3d(${sx}px, ${sy}px, 0)`;
-      }
-
-      if (c.foilEl) {
-        const hue = Math.round(c.tiltY * 4);
-        c.foilEl.style.filter = `hue-rotate(${hue}deg) brightness(${1 + Math.abs(c.tiltY) * 0.015})`;
-      }
-
-      const rad = (c.angle * Math.PI) / 180;
-      const clipX = c.x + pos.cardW * 0.5 + Math.sin(rad) * 45;
-      const clipY = c.y + 8 - Math.cos(rad) * 45;
-      const midX = (pos.anchorX + clipX) * 0.5;
-      const midY = (pos.anchorY + clipY) * 0.5;
-
-      drawPatternStrap(
-        c.canvasEl,
-        pos.anchorX,
-        pos.anchorY,
-        midX,
-        midY,
-        clipX,
-        clipY,
-        c.cfg.baseColor,
-        c.cfg.edgeColor,
-        c.cfg.motifColor,
-        c.cfg.accentPiping,
-        c.cfg.printLabel
-      );
+      c.group.position.set(c.x, c.y, c.z);
+      c.group.rotation.set(c.rotX, c.rotY, c.rotZ);
+      updateStrapGeometry(c);
     });
 
+    renderer.render(scene, camera);
     lanyardRaf = requestAnimationFrame(step);
   }
 
@@ -1948,11 +2289,9 @@ function initLanyardCards() {
   lanyardRaf = requestAnimationFrame(step);
 }
 
-// Verified Client Ratings (Allowlist + Access Code + Live Roblox Avatar & Verified Badge)
+// Verified Client Ratings (Server-Side Access & Admin Verification via Apps Script)
 const RATING_API_URL = "https://script.google.com/macros/s/AKfycby6r5uk60HOz7CCVW14OCmJjIFDXRK90ZIId0XY1wjdUOJdwOBnwII6sKwbtfv2zU-Q/exec";
-const CLIENT_ACCESS_CODES = ["264"];
-const ADMIN_DELETE_CODE = "264-ADMIN"; // Hanya kamu yang tahu kode ini untuk menghapus rating
-const ALLOWED_ROBLOX_USERNAMES = []; // Kosongkan untuk cek kode akses saja, atau isi ["username1", "username2"] untuk kunci ke username tertentu
+const ALLOWED_ROBLOX_USERNAMES = []; // Kosongkan untuk cek kode akses di server, atau isi ["username1", "username2"]
 const VERIFIED_REVIEWS = []; // Opsional tambahan ulasan statis
 
 const ROBLOX_VERIFIED_SVG = `<svg class="roblox-verified-icon" viewBox="0 0 24 24" aria-label="Verified on Roblox" title="Verified on Roblox"><rect x="2" y="2" width="20" height="20" rx="5.5" fill="#0066FF"/><path d="M7.8 12.2L10.6 15L16.4 9.2" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`;
@@ -2072,6 +2411,7 @@ function initRatings() {
   const countLabel = document.getElementById("ratingCountLabel");
 
   let isAdminUnlocked = false;
+  let adminSessionCode = "";
   let cloudReviews = [];
   let cloudLoaded = false;
 
@@ -2136,7 +2476,7 @@ function initRatings() {
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({
             action: "delete",
-            adminCode: ADMIN_DELETE_CODE,
+            adminCode: adminSessionCode,
             username
           })
         });
@@ -2379,18 +2719,35 @@ function initRatings() {
     }
   }
 
-  function toggleAdminMode() {
+  async function toggleAdminMode() {
     if (isAdminUnlocked) {
       isAdminUnlocked = false;
+      adminSessionCode = "";
       renderReviews();
       return;
     }
     const pass = window.prompt("Masukkan Kode Admin untuk menghapus rating:");
-    if (pass === ADMIN_DELETE_CODE) {
-      isAdminUnlocked = true;
-      renderReviews();
-    } else if (pass !== null) {
-      window.alert("Kode Admin salah.");
+    if (pass === null || !pass.trim()) return;
+    if (!RATING_API_URL) {
+      window.alert("Server rating belum dikonfigurasi.");
+      return;
+    }
+    try {
+      const res = await fetch(RATING_API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "verifyAdmin", adminCode: pass.trim() })
+      });
+      const data = res.ok ? await res.json() : null;
+      if (data && data.ok === true) {
+        adminSessionCode = pass.trim();
+        isAdminUnlocked = true;
+        renderReviews();
+      } else {
+        window.alert("Kode Admin salah.");
+      }
+    } catch (_) {
+      window.alert("Gagal memverifikasi Kode Admin ke server.");
     }
   }
 
@@ -2470,12 +2827,6 @@ function initRatings() {
       if (comment.length > 250) {
         statusEl.className = "rating-form-status is-error";
         statusEl.textContent = "Ulasan maksimal 250 huruf.";
-        return;
-      }
-
-      if (!CLIENT_ACCESS_CODES.includes(code)) {
-        statusEl.className = "rating-form-status is-error";
-        statusEl.textContent = "Kode akses tidak valid. Hanya klien terdaftar yang dapat memberi rating.";
         return;
       }
 
@@ -2619,7 +2970,6 @@ function initRatings() {
               headers: { "Content-Type": "text/plain;charset=utf-8" },
               body: JSON.stringify({
                 action: "enrich",
-                code: CLIENT_ACCESS_CODES[0],
                 userId: item.userId,
                 username: item.username,
                 displayName: item.displayName,
